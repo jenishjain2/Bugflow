@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}BugFlow - Software Issue Tracking & Resolution{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <a href="{{ url_for('dashboard.index') }}" class="sidebar-brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-bug"></i>
+        </div>
+        <span>BugFlow</span>
+      </a>
+
+      <nav class="sidebar-nav">
+        <!-- Dashboard -->
+        <a href="{{ url_for('dashboard.index') }}" class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+          <i class="fa-solid fa-table-columns"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <!-- Issues -->
+        <a href="{{ url_for('issues.list_issues') }}" class="nav-link {% if request.endpoint.startswith('issues.') and not request.args.get('view') == 'backlog' %}active{% endif %}">
+          <i class="fa-solid fa-circle-dot"></i>
+          <span>Issues</span>
+        </a>
+
+        <!-- Analytics (Milestone 3 Day 3) -->
+        <a href="{{ url_for('analytics.project_analytics') }}" class="nav-link {% if request.endpoint.startswith('analytics.') %}active{% endif %}">
+          <i class="fa-solid fa-chart-column"></i>
+          <span>Analytics</span>
+        </a>
+
+        <!-- GitHub Integration (Milestone 3 Day 5) -->
+        <a href="{{ url_for('integrations.github_view') }}" class="nav-link {% if request.endpoint == 'integrations.github_view' %}active{% endif %}">
+          <i class="fa-brands fa-github"></i>
+          <span>GitHub</span>
+        </a>
+
+        <!-- CI/CD Integration (Milestone 3 Day 6) -->
+        <a href="{{ url_for('integrations.cicd_view') }}" class="nav-link {% if request.endpoint == 'integrations.cicd_view' %}active{% endif %}">
+          <i class="fa-solid fa-arrows-spin"></i>
+          <span>CI/CD</span>
+        </a>
+
+        <!-- Performance Testing (Milestone 4 Day 2) -->
+        <a href="{{ url_for('milestone4.performance_dashboard') }}" class="nav-link {% if request.endpoint == 'milestone4.performance_dashboard' %}active{% endif %}">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Performance</span>
+        </a>
+
+        <!-- Security Testing (Milestone 4 Day 3) -->
+        <a href="{{ url_for('milestone4.security_dashboard') }}" class="nav-link {% if request.endpoint == 'milestone4.security_dashboard' %}active{% endif %}">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Security</span>
+        </a>
+
+        <!-- Usability Testing (Milestone 4 Day 4) -->
+        <a href="{{ url_for('milestone4.usability_dashboard') }}" class="nav-link {% if request.endpoint == 'milestone4.usability_dashboard' %}active{% endif %}">
+          <i class="fa-solid fa-users-viewfinder"></i>
+          <span>Usability Testing</span>
+        </a>
+
+        <!-- Reports (Milestone 4 Day 5) -->
+        <a href="{{ url_for('dashboard.reports') }}" class="nav-link {% if request.endpoint == 'dashboard.reports' or request.endpoint == 'milestone4.advanced_reports' %}active{% endif %}">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Reports</span>
+        </a>
+
+        <!-- Documentation (Milestone 4 Day 5) -->
+        <a href="{{ url_for('milestone4.documentation_view') }}" class="nav-link {% if request.endpoint == 'milestone4.documentation_view' %}active{% endif %}">
+          <i class="fa-solid fa-book-open"></i>
+          <span>Documentation</span>
+        </a>
+
+        <!-- Final Demo & Verification (Milestone 4 Day 6) -->
+        <a href="{{ url_for('milestone4.final_demo_dashboard') }}" class="nav-link {% if request.endpoint == 'milestone4.final_demo_dashboard' %}active{% endif %}">
+          <i class="fa-solid fa-trophy"></i>
+          <span>Final Demo</span>
+        </a>
+
+        <!-- Sprints -->
+        <a href="{{ url_for('sprints.list_sprints') }}" class="nav-link {% if request.endpoint.startswith('sprints.') and not request.endpoint == 'sprints.backlog' %}active{% endif %}">
+          <i class="fa-regular fa-calendar-days"></i>
+          <span>Sprints</span>
+        </a>
+
+        <!-- Backlog -->
+        <a href="{{ url_for('sprints.backlog') }}" class="nav-link {% if request.endpoint == 'sprints.backlog' %}active{% endif %}">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Backlog</span>
+        </a>
+
+        <!-- Projects -->
+        <a href="{{ url_for('projects.list_projects') }}" class="nav-link {% if request.endpoint.startswith('projects.') %}active{% endif %}">
+          <i class="fa-solid fa-folder-tree"></i>
+          <span>Projects</span>
+        </a>
+
+        <!-- Users / Team -->
+        {% if is_admin or is_pm %}
+          <a href="{{ url_for('users.list_users') }}" class="nav-link {% if request.endpoint.startswith('users.') %}active{% endif %}">
+            <i class="fa-solid fa-users"></i>
+            <span>Team</span>
+          </a>
+          <a href="{{ url_for('dashboard.database_tables') }}" class="nav-link {% if request.endpoint == 'dashboard.database_tables' %}active{% endif %}">
+            <i class="fa-solid fa-database"></i>
+            <span>Database Tables</span>
+          </a>
+        {% endif %}
+
+        <a href="{{ url_for('auth.logout') }}" class="nav-link" style="margin-top: auto;">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Logout</span>
+        </a>
+      </nav>
+
+      <!-- Rocket Card matching Milestone 4 Mockups -->
+      <div style="margin: 12px 14px; background: linear-gradient(135deg, rgba(37,99,235,0.08) 0%, rgba(59,130,246,0.12) 100%); border: 1px solid rgba(59,130,246,0.2); border-radius: 12px; padding: 14px 10px; text-align: center;">
+        <div style="width: 38px; height: 38px; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; margin: 0 auto 8px; box-shadow: 0 4px 10px rgba(37,99,235,0.35);">
+          <i class="fa-solid fa-rocket"></i>
+        </div>
+        <div style="font-size: 0.74rem; font-weight: 700; color: #1e293b;">Track &bull; Collaborate &bull; Resolve</div>
+        <div style="font-size: 0.68rem; color: #64748b; margin-top: 2px;">Better Software Together</div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer" style="padding: 12px 18px; font-size: 0.72rem; color: #64748b; border-top: 1px solid var(--border-color);">
+        <div style="font-weight: 600; color: #334155; display: flex; align-items: center; gap: 6px;">
+          <i class="fa-solid fa-code-commit" style="color: var(--primary);"></i>
+          <span>BugFlow Platform</span>
+        </div>
+        <div style="font-size: 0.68rem; color: #94a3b8; margin-top: 2px;">
+          Testing &bull; Optimization &bull; Finalization
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Navigation Bar matching Mockups -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <form method="GET" action="{{ url_for('issues.list_issues') }}" class="global-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" name="search" placeholder="Search issues, sprints, users..." value="{{ request.args.get('search', '') }}">
+          </form>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Interactive Notifications Bell -->
+          <div class="notifications-wrapper" style="position: relative;">
+            <button type="button" id="notificationBellBtn" class="topbar-icon-btn" title="View notifications" style="background: none; border: none; cursor: pointer; position: relative; padding: 6px; font-size: 1.15rem; color: #64748b; display: flex; align-items: center; border-radius: 8px; transition: background 0.15s ease;">
+              <i class="fa-regular fa-bell"></i>
+              <span id="notificationBadge" class="notification-badge-dot"></span>
+            </button>
+            <div id="notificationDropdown" class="notification-dropdown" style="display: none;">
+              <div class="notification-dropdown-header">
+                <div>
+                  <h4 style="margin: 0; font-size: 0.9rem; font-weight: 700; color: #0f172a;">Notifications</h4>
+                  <span id="unreadCountText" style="font-size: 0.75rem; color: #64748b;">3 unread alerts</span>
+                </div>
+                <button type="button" id="markAllReadBtn" class="btn btn-outline btn-sm" style="font-size: 0.72rem; padding: 3px 8px;">Mark all read</button>
+              </div>
+              <div class="notification-dropdown-body">
+                <a href="{{ url_for('issues.list_issues') }}" class="notification-item unread">
+                  <div class="notification-item-icon warning"><i class="fa-solid fa-arrows-spin"></i></div>
+                  <div class="notification-item-content">
+                    <p class="notification-item-text"><strong>BUG-102</strong> status changed to <strong>Testing</strong></p>
+                    <span class="notification-item-time">Sarah Tester &bull; 10:30 AM</span>
+                  </div>
+                </a>
+                <a href="{{ url_for('issues.list_issues') }}" class="notification-item unread">
+                  <div class="notification-item-icon primary"><i class="fa-regular fa-comment"></i></div>
+                  <div class="notification-item-content">
+                    <p class="notification-item-text"><strong>Raj Developer</strong> commented on <strong>BUG-101</strong></p>
+                    <span class="notification-item-time">Raj Developer &bull; 10:25 AM</span>
+                  </div>
+                </a>
+                <a href="{{ url_for('issues.list_issues') }}" class="notification-item unread">
+                  <div class="notification-item-icon success"><i class="fa-solid fa-paperclip"></i></div>
+                  <div class="notification-item-content">
+                    <p class="notification-item-text"><strong>John Doe</strong> uploaded an attachment to <strong>BUG-105</strong></p>
+                    <span class="notification-item-time">John Doe &bull; 09:50 AM</span>
+                  </div>
+                </a>
+              </div>
+              <div class="notification-dropdown-footer">
+                <a href="{{ url_for('dashboard.reports') }}" style="font-size: 0.78rem; color: var(--primary); font-weight: 600; text-decoration: none;">View activity report &rarr;</a>
+              </div>
+            </div>
+          </div>
+
+          {% if current_user %}
+            <div class="user-badge">
+              <div class="user-avatar" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #fff; font-weight: 700; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.82rem; letter-spacing: 0.5px;">
+                {% if current_user.name and current_user.name.split()|length > 1 %}
+                  {{ current_user.name.split()[0][0] | upper }}{{ current_user.name.split()[1][0] | upper }}
+                {% elif current_user.name %}
+                  {{ current_user.name[:2] | upper }}
+                {% else %}
+                  US
+                {% endif %}
+              </div>
+              <div>
+                <span style="font-weight: 600; color: #1e293b;">{{ current_user.name }}</span>
+                <span style="font-size: 0.75rem; color: #64748b; display: block;">{{ current_user.role }}</span>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </header>
+
+      <!-- Flash Message Alerts -->
+      <div class="content-body">
+        <div class="alert-container">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                  <span>{{ message }}</span>
+                  <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; cursor: pointer; color: inherit;">&times;</button>
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Delete Issue Modal -->
+  <div class="modal-overlay" id="deleteIssueModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: #dc2626;"><i class="fa-solid fa-triangle-exclamation"></i> Delete Issue</h3>
+        <button class="action-btn" onclick="closeModal('deleteIssueModal')">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align: center; padding: 30px 20px;">
+        <div style="width: 56px; height: 56px; background: #fee2e2; color: #dc2626; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin: 0 auto 16px;">
+          <i class="fa-solid fa-trash-can"></i>
+        </div>
+        <p style="font-size: 1.05rem; font-weight: 600; color: #1e293b; margin-bottom: 8px;">Are you sure you want to delete this issue?</p>
+        <p id="deleteIssueLabel" style="font-size: 0.9rem; color: #64748b;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('deleteIssueModal')">Cancel</button>
+        <form id="deleteIssueForm" method="POST" style="display: inline;">
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Assign Issue Modal -->
+  <div class="modal-overlay" id="assignIssueModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Assign Issue</h3>
+        <button class="action-btn" onclick="closeModal('assignIssueModal')">&times;</button>
+      </div>
+      <form id="assignIssueForm" method="POST">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Issue</label>
+            <span id="assignIssueCode" style="font-weight: 700; color: #1e293b;"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Assign To *</label>
+            <select name="assigned_to" id="assignUserSelect" class="form-control" required>
+              <option value="">Select Assignee</option>
+              {% for u in users %}
+                <option value="{{ u.id }}">{{ u.name }} ({{ u.role }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Comments (Optional)</label>
+            <textarea name="comments" class="form-control" rows="3" placeholder="Please check the logs and update status."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('assignIssueModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Assign</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Status Modal with Lifecycle Validation -->
+  <div class="modal-overlay" id="statusIssueModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-arrows-spin"></i> Update Status & Lifecycle</h3>
+        <button class="action-btn" onclick="closeModal('statusIssueModal')">&times;</button>
+      </div>
+      <form id="statusIssueForm" method="POST">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Issue</label>
+            <span id="statusIssueCode" style="font-weight: 700; color: #1e293b;"></span>
+          </div>
+
+          <!-- Alert box showing allowed transitions -->
+          <div id="statusAllowedNotice" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 0.85rem; color: #92400e; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span><strong>Allowed Lifecycle Sequence:</strong> Open &rarr; In Progress &rarr; Testing &rarr; Resolved &rarr; Closed</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Change Status *</label>
+            <select name="status" id="statusSelect" class="form-control" required>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Testing">Testing</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Activity Note / Resolution Comment</label>
+            <textarea name="comments" class="form-control" rows="3" placeholder="Explain the reason for status change or testing verification findings..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('statusIssueModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Status</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

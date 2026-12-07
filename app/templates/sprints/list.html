@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block page_title %}Sprints{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
+  <div>
+    <h1 style="font-size: 1.45rem; font-weight: 700; color: #0f172a;">
+      <i class="fa-regular fa-calendar-days" style="color: var(--primary);"></i> &nbsp;Development Sprints
+    </h1>
+    <p style="font-size: 0.9rem; color: #64748b; margin-top: 2px;">Plan development iterations, prioritize backlog items, and monitor velocity.</p>
+  </div>
+  <button class="btn btn-primary" onclick="openModal('createSprintModal')">
+    <i class="fa-solid fa-plus"></i> &nbsp;Create Sprint
+  </button>
+</div>
+
+<!-- Sprints Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px;">
+  {% for s in sprints %}
+    <div class="card" style="border-top: 4px solid {% if s.status == 'Active' %}#2563eb{% elif s.status == 'Completed' %}#10b981{% else %}#f59e0b{% endif %};">
+      <div class="card-header">
+        <h3 class="card-title" style="font-size: 1.1rem;">
+          {{ s.name }}
+        </h3>
+        <span class="badge" style="background: {% if s.status == 'Active' %}#dcfce7; color: #15803d{% else %}#f1f5f9; color: #64748b{% endif %};">
+          {{ s.status }}
+        </span>
+      </div>
+      <div class="card-body">
+        <p style="font-size: 0.88rem; color: #475569; margin-bottom: 16px; min-height: 40px;">
+          {{ s.goal or 'No sprint goal specified.' }}
+        </p>
+
+        <div style="font-size: 0.82rem; color: #64748b; margin-bottom: 14px;">
+          <i class="fa-regular fa-calendar"></i> &nbsp;
+          {{ s.start_date.strftime('%b %d, %Y') if s.start_date else 'TBD' }} &ndash; {{ s.end_date.strftime('%b %d, %Y') if s.end_date else 'TBD' }}
+        </div>
+
+        <!-- Progress Bar -->
+        <div style="margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px;">
+            <span>Progress ({{ s.completed_count }}/{{ s.total_issues }})</span>
+            <span>{% if s.total_issues > 0 %}{{ (s.completed_count / s.total_issues * 100) | round }}%{% else %}0%{% endif %}</span>
+          </div>
+          <div style="width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+            <div style="width: {% if s.total_issues > 0 %}{{ (s.completed_count / s.total_issues * 100) | round }}%{% else %}0%{% endif %}; height: 100%; background: #10b981;"></div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; gap: 8px; padding-top: 12px; border-top: 1px solid #f1f5f9; margin-bottom: 16px;">
+          <div>
+            <span style="font-size: 0.7rem; color: #64748b; display: block;">Total</span>
+            <strong style="font-size: 1.1rem; color: #0f172a;">{{ s.total_issues }}</strong>
+          </div>
+          <div>
+            <span style="font-size: 0.7rem; color: #2563eb; display: block;">To Do</span>
+            <strong style="font-size: 1.1rem; color: #2563eb;">{{ s.todo_count }}</strong>
+          </div>
+          <div>
+            <span style="font-size: 0.7rem; color: #d97706; display: block;">Active</span>
+            <strong style="font-size: 1.1rem; color: #d97706;">{{ s.in_progress_count }}</strong>
+          </div>
+          <div>
+            <span style="font-size: 0.7rem; color: #16a34a; display: block;">Done</span>
+            <strong style="font-size: 1.1rem; color: #16a34a;">{{ s.completed_count }}</strong>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 8px;">
+          <a href="{{ url_for('sprints.sprint_board', sprint_id=s.id) }}" class="btn btn-primary btn-sm" style="flex: 1;">
+            Open Sprint Board &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+      <i class="fa-regular fa-calendar-xmark" style="font-size: 2.5rem; color: #94a3b8; margin-bottom: 12px; display: block;"></i>
+      <h3 style="color: #0f172a; margin-bottom: 6px;">No Sprints Created</h3>
+      <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 16px;">Start your first 1-2 week sprint cycle to organize backlog tasks.</p>
+      <button class="btn btn-primary" onclick="openModal('createSprintModal')">Create Sprint</button>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- Create Sprint Modal -->
+<div class="modal-overlay" id="createSprintModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Create Development Sprint</h3>
+      <button class="action-btn" onclick="closeModal('createSprintModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('sprints.create_sprint') }}">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Sprint Name *</label>
+          <input type="text" name="name" class="form-control" placeholder="e.g. Sprint 2" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project</label>
+          <select name="project_id" class="form-control">
+            {% for p in projects %}
+              <option value="{{ p.id }}">{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">Start Date</label>
+            <input type="date" name="start_date" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Date</label>
+            <input type="date" name="end_date" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sprint Goal</label>
+          <textarea name="goal" class="form-control" rows="3" placeholder="What is the objective of this sprint?"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('createSprintModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Sprint</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

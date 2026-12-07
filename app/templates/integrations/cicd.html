@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block page_title %}CI/CD Integration - Automated Testing & Deployment Pipeline{% endblock %}
+
+{% block content %}
+<!-- Top Header matching Day 6 Page 31 Mockup -->
+<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+  <div style="display: flex; align-items: center; gap: 14px;">
+    <div style="width: 44px; height: 44px; border-radius: 12px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+      <i class="fa-solid fa-arrows-spin"></i>
+    </div>
+    <div>
+      <h1 style="font-size: 1.5rem; font-weight: 700; color: #0f172a; margin: 0;">CI/CD Integration</h1>
+      <p style="font-size: 0.88rem; color: #64748b; margin: 3px 0 0 0;">Automated Testing & Deployment Pipeline</p>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 12px;">
+    <!-- Project Selector Dropdown -->
+    <div class="dropdown-select-wrap">
+      <select class="form-control" style="font-weight: 600; font-size: 0.85rem; padding: 7px 14px; min-width: 200px; height: 38px; border-radius: 8px;">
+        <option selected>Smart Finance Insights</option>
+        {% for p in projects %}
+          <option value="{{ p.id }}">{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-sm" onclick="openModal('triggerCicdModal')" style="padding: 8px 16px; font-weight: 600;">
+      <i class="fa-solid fa-play"></i> Trigger Pipeline
+    </button>
+  </div>
+</div>
+
+<!-- Success Banner matching Page 31 Mockup -->
+<div class="success-box" style="margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+  <div style="display: flex; align-items: center; gap: 16px;">
+    <div class="success-icon-circle">
+      <i class="fa-solid fa-check"></i>
+    </div>
+    <div>
+      <h3 style="font-size: 1.05rem; font-weight: 700; color: #166534; margin: 0;">
+        GitHub Actions Workflow Completed Successfully!
+      </h3>
+      <p style="font-size: 0.88rem; color: #15803d; margin: 4px 0 0 0;">
+        Your latest code changes have been tested and deployed.
+      </p>
+    </div>
+  </div>
+  <span style="font-size: 0.82rem; color: #166534; font-weight: 600; background: rgba(255,255,255,0.7); padding: 6px 12px; border-radius: 6px;">
+    <i class="fa-regular fa-clock"></i> Triggered: {{ latest_run.triggered_at.strftime('%b %d, %Y • %I:%M %p') if latest_run and latest_run.triggered_at else 'Oct 28, 2026 • 05:20 PM' }}
+  </span>
+</div>
+
+<!-- Pipeline Visualizer Nodes matching Page 31 Mockup -->
+<div class="card" style="margin-bottom: 24px;">
+  <div class="card-body" style="padding: 30px 24px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; position: relative; max-width: 860px; margin: 0 auto;">
+      <!-- Step 1: Code Push -->
+      <div style="display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2;">
+        <div style="width: 58px; height: 58px; border-radius: 50%; background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 14px rgba(15,23,42,0.25); position: relative;">
+          <i class="fa-brands fa-github"></i>
+          <span style="position: absolute; bottom: -2px; right: -2px; width: 18px; height: 18px; border-radius: 50%; background: #10b981; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; color: #fff;"><i class="fa-solid fa-check"></i></span>
+        </div>
+        <strong style="margin-top: 10px; font-size: 0.9rem; color: #0f172a;">Code Push</strong>
+        <span style="font-size: 0.75rem; color: #64748b;">5:18 PM</span>
+      </div>
+
+      <div style="flex: 1; height: 3px; background: #10b981; margin: 0 12px; position: relative;">
+        <i class="fa-solid fa-arrow-right" style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: #10b981; font-size: 0.85rem;"></i>
+      </div>
+
+      <!-- Step 2: Build & Test -->
+      <div style="display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2;">
+        <div style="width: 58px; height: 58px; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 14px rgba(37,99,235,0.25); position: relative;">
+          <i class="fa-solid fa-gear"></i>
+          <span style="position: absolute; bottom: -2px; right: -2px; width: 18px; height: 18px; border-radius: 50%; background: #10b981; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; color: #fff;"><i class="fa-solid fa-check"></i></span>
+        </div>
+        <strong style="margin-top: 10px; font-size: 0.9rem; color: #0f172a;">Build & Test</strong>
+        <span style="font-size: 0.75rem; color: #64748b;">5:19 PM</span>
+      </div>
+
+      <div style="flex: 1; height: 3px; background: #10b981; margin: 0 12px; position: relative;">
+        <i class="fa-solid fa-arrow-right" style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: #10b981; font-size: 0.85rem;"></i>
+      </div>
+
+      <!-- Step 3: Tests Passed -->
+      <div style="display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2;">
+        <div style="width: 58px; height: 58px; border-radius: 50%; background: #0284c7; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 14px rgba(2,132,199,0.25); position: relative;">
+          <i class="fa-solid fa-clipboard-check"></i>
+          <span style="position: absolute; bottom: -2px; right: -2px; width: 18px; height: 18px; border-radius: 50%; background: #10b981; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; color: #fff;"><i class="fa-solid fa-check"></i></span>
+        </div>
+        <strong style="margin-top: 10px; font-size: 0.9rem; color: #0f172a;">Tests Passed</strong>
+        <span style="font-size: 0.75rem; color: #64748b;">5:20 PM</span>
+      </div>
+
+      <div style="flex: 1; height: 3px; background: #10b981; margin: 0 12px; position: relative;">
+        <i class="fa-solid fa-arrow-right" style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: #10b981; font-size: 0.85rem;"></i>
+      </div>
+
+      <!-- Step 4: Deployment -->
+      <div style="display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2;">
+        <div style="width: 58px; height: 58px; border-radius: 50%; background: #10b981; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 14px rgba(16,185,129,0.25); position: relative;">
+          <i class="fa-solid fa-rocket"></i>
+          <span style="position: absolute; bottom: -2px; right: -2px; width: 18px; height: 18px; border-radius: 50%; background: #10b981; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; color: #fff;"><i class="fa-solid fa-check"></i></span>
+        </div>
+        <strong style="margin-top: 10px; font-size: 0.9rem; color: #0f172a;">Deployment</strong>
+        <span style="font-size: 0.75rem; color: #64748b;">5:21 PM</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Two-Column Section: Workflow Details + Test Results -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+  <!-- Workflow Details Card -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-regular fa-circle-play" style="color: var(--primary);"></i> Workflow Details
+      </h3>
+    </div>
+    <div class="card-body" style="padding: 22px;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
+        <tbody>
+          <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 500; width: 140px;">Workflow Name</td>
+            <td style="padding: 8px 0; color: #0f172a; font-weight: 700;">: BugFlow CI/CD Pipeline</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Run ID</td>
+            <td style="padding: 8px 0; color: #2563eb; font-weight: 700;">: {{ latest_run.run_number if latest_run else '#2457' }}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Branch</td>
+            <td style="padding: 8px 0; color: #0f172a; font-weight: 600;">: <code>{{ latest_run.branch if latest_run else 'main' }}</code></td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Commit</td>
+            <td style="padding: 8px 0;">
+              : <code style="background: #eff6ff; color: #1d4ed8; padding: 2px 8px; border-radius: 4px; font-weight: 700;">{{ latest_run.commit_id[:7] if latest_run else 'a1f3e9d' }}</code>
+              <span style="color: #334155; margin-left: 6px;">{{ latest_run.commit_message if latest_run else 'Fixed login validation error' }}</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Duration</td>
+            <td style="padding: 8px 0; color: #0f172a; font-weight: 600;">: {{ latest_run.duration if latest_run else '2m 32s' }}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Status</td>
+            <td style="padding: 8px 0;">
+              : <span class="badge" style="background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-weight: 700;">
+                <i class="fa-solid fa-circle-check"></i> {{ latest_run.status if latest_run else 'Success' }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #f1f5f9;">
+        <a href="https://github.com/bugflow/bugflow/actions" target="_blank" class="btn btn-outline btn-sm" style="font-weight: 600;">
+          <i class="fa-brands fa-github"></i> View on GitHub <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem; margin-left: 4px;"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Test Results Card -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-flask" style="color: #0284c7;"></i> Test Results
+      </h3>
+    </div>
+    <div class="card-body" style="padding: 22px;">
+      <div style="display: flex; align-items: center; gap: 24px;">
+        <!-- Circular 100% Passed Gauge -->
+        <div style="position: relative; width: 110px; height: 110px; flex-shrink: 0;">
+          <svg viewBox="0 0 36 36" style="width: 100%; height: 100%; transform: rotate(-90deg);">
+            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#e2e8f0" stroke-width="3.5"></circle>
+            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#10b981" stroke-width="3.5" stroke-dasharray="100, 100" stroke-dashoffset="0"></circle>
+          </svg>
+          <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <span style="font-size: 1.15rem; font-weight: 800; color: #0f172a;">100%</span>
+            <span style="font-size: 0.65rem; color: #64748b; font-weight: 600;">Tests Passed</span>
+          </div>
+        </div>
+
+        <!-- Checklist of Executed Tests -->
+        <div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
+          {% for t in test_suite %}
+            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem;">
+              <span style="display: flex; align-items: center; gap: 8px; color: #1e293b; font-weight: 500;">
+                <i class="fa-solid fa-circle-check" style="color: #10b981;"></i> {{ t.name }}
+              </span>
+              <span class="badge" style="background: #ecfdf5; color: #065f46; font-size: 0.72rem; padding: 2px 8px;">{{ t.status }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div style="margin-top: 16px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: #166534; font-weight: 600;">
+        <i class="fa-solid fa-circle-check"></i> All tests passed successfully!
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Related Issue Update Card matching Page 31 Mockup -->
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+      <i class="fa-solid fa-link" style="color: var(--primary);"></i> Related Issue Update
+    </h3>
+  </div>
+  <div class="card-body" style="padding: 20px 24px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <div style="width: 42px; height: 42px; border-radius: 8px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+          <i class="fa-solid fa-bug"></i>
+        </div>
+        <div>
+          <strong style="font-size: 1.05rem; color: var(--primary);">BUG-101</strong>
+          <span style="font-size: 0.95rem; font-weight: 600; color: #0f172a; margin-left: 6px;">Login Page Error</span>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 0.82rem; color: #64748b;">Status Updated:</span>
+        <span class="badge" style="background: #fef3c7; color: #92400e; font-size: 0.82rem; padding: 4px 10px; font-weight: 700;">
+          In Progress
+        </span>
+        <span style="font-size: 0.78rem; color: #94a3b8;">via CI/CD Workflow</span>
+      </div>
+
+      <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 8px 16px; font-size: 0.85rem; color: #166534; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-circle-check"></i> Code fix deployed and issue moved to In Progress.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Trigger CI/CD Run -->
+<div class="modal-overlay" id="triggerCicdModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-play"></i> Trigger Automated CI/CD Workflow
+      </h3>
+      <button class="action-btn" onclick="closeModal('triggerCicdModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('integrations.trigger_cicd') }}">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Workflow Name</label>
+          <input type="text" name="workflow_name" class="form-control" value="BugFlow CI/CD Pipeline" readonly>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Branch</label>
+          <input type="text" name="branch" class="form-control" value="main">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Related Issue to Synchronize</label>
+          <select name="issue_id" class="form-control">
+            <option value="">None (Run tests only)</option>
+            {% for i in issues %}
+              <option value="{{ i.id }}" {% if i.issue_code == 'BUG-101' %}selected{% endif %}>{{ i.issue_code }} &bull; {{ i.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Commit Reference</label>
+          <input type="text" name="commit_id" class="form-control" value="a1f3e9d">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Commit Message</label>
+          <input type="text" name="commit_message" class="form-control" value="Fixed login validation error">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('triggerCicdModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Run Workflow & Sync</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

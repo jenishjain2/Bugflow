@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - BugFlow</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="modern-auth-body">
+  <div class="auth-card-modern" style="max-width: 480px;">
+    <!-- Top Avatar Silhouette -->
+    <div class="auth-avatar-circle" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4);">
+      <i class="fa-solid fa-user-plus"></i>
+    </div>
+
+    <!-- Header -->
+    <div class="auth-header-modern">
+      <h1>Create Account</h1>
+      <p>Join BugFlow &bull; Agile Issue Lifecycle Tracking</p>
+    </div>
+
+    <!-- Flash Alerts -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div style="margin-bottom: 18px;">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}" style="padding: 10px 14px; font-size: 0.85rem; border-radius: 8px; margin-bottom: 8px;">
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <div class="modern-form-group">
+        <label class="modern-form-label" for="regName">Full Name</label>
+        <input 
+          type="text" 
+          id="regName" 
+          name="name" 
+          class="modern-form-input" 
+          placeholder="Priya Sharma" 
+          value="{{ name or '' }}" 
+          required
+        >
+      </div>
+
+      <div class="modern-form-group">
+        <label class="modern-form-label" for="regEmail">Email Address</label>
+        <input 
+          type="email" 
+          id="regEmail" 
+          name="email" 
+          class="modern-form-input" 
+          placeholder="priya@bugflow.com" 
+          value="{{ email or '' }}" 
+          required
+        >
+      </div>
+
+      <div class="modern-form-group">
+        <label class="modern-form-label" for="regRole">Role</label>
+        <select id="regRole" name="role" class="modern-form-input" required>
+          {% for r in roles %}
+            <option value="{{ r }}" {% if r == (role or 'Developer') %}selected{% endif %}>{{ r }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="modern-form-group">
+        <label class="modern-form-label" for="regPassword">Password</label>
+        <input 
+          type="password" 
+          id="regPassword" 
+          name="password" 
+          class="modern-form-input" 
+          placeholder="Create password" 
+          required
+        >
+      </div>
+
+      <div class="modern-form-group">
+        <label class="modern-form-label" for="regConfirmPassword">Confirm Password</label>
+        <input 
+          type="password" 
+          id="regConfirmPassword" 
+          name="confirm_password" 
+          class="modern-form-input" 
+          placeholder="Repeat password" 
+          required
+        >
+      </div>
+
+      <button type="submit" class="auth-btn-coral" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); box-shadow: 0 6px 16px -2px rgba(37, 99, 235, 0.35);">
+        Create Account
+      </button>
+    </form>
+
+    <div style="margin-top: 20px; text-align: center; font-size: 0.9rem; color: #64748b;">
+      Already have an account? <a href="{{ url_for('auth.login') }}" style="color: #2563eb; font-weight: 600; text-decoration: none;">Sign in here</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+
+{% block page_title %}Project Analytics & Software Quality Monitoring{% endblock %}
+
+{% block content %}
+<!-- Top Header matching Day 3 Page 16 Mockup -->
+<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+  <div style="display: flex; align-items: center; gap: 14px;">
+    <div style="width: 44px; height: 44px; border-radius: 12px; background: #eff6ff; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+      <i class="fa-solid fa-chart-column"></i>
+    </div>
+    <div>
+      <h1 style="font-size: 1.5rem; font-weight: 700; color: #0f172a; margin: 0;">Project Analytics</h1>
+      <p style="font-size: 0.88rem; color: #64748b; margin: 3px 0 0 0;">Monitor project performance and software quality</p>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+    <!-- Project Selector Dropdown -->
+    <div class="dropdown-select-wrap">
+      <select class="form-control" style="font-weight: 600; font-size: 0.85rem; padding: 7px 14px; min-width: 200px; height: 38px; border-radius: 8px;" onchange="window.location.href = '{{ url_for('analytics.project_analytics') }}?project_id=' + this.value;">
+        <option value="all" {% if selected_project_id == 'all' %}selected{% endif %}>Smart Finance Insights</option>
+        {% for p in projects %}
+          <option value="{{ p.id }}" {% if selected_project_id == p.id|string %}selected{% endif %}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Date Range Picker Filter -->
+    <span style="font-size: 0.85rem; color: #475569; background: #fff; padding: 7px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
+      <i class="fa-regular fa-calendar" style="color: var(--primary);"></i> Last 30 Days
+    </span>
+  </div>
+</div>
+
+<!-- 4 Summary KPI Cards matching Day 3 Mockup -->
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 24px;">
+  <!-- Total Issues Card -->
+  <div class="stat-card" style="border-left: 4px solid #2563eb;">
+    <div class="stat-icon blue">
+      <i class="fa-solid fa-bug"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">Total Issues</span>
+      <span class="stat-value">{{ metrics.total_issues }}</span>
+      <span class="stat-sub" style="color: #2563eb;"><i class="fa-solid fa-arrow-trend-up"></i> Total reported</span>
+    </div>
+  </div>
+
+  <!-- Open Issues Card -->
+  <div class="stat-card" style="border-left: 4px solid #ef4444;">
+    <div class="stat-icon red">
+      <i class="fa-solid fa-circle-exclamation"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">Open Issues</span>
+      <span class="stat-value">{{ metrics.open_issues }}</span>
+      <span class="stat-sub" style="color: #ef4444;"><i class="fa-solid fa-arrow-trend-up"></i> Awaiting resolution</span>
+    </div>
+  </div>
+
+  <!-- In Progress Card -->
+  <div class="stat-card" style="border-left: 4px solid #f59e0b;">
+    <div class="stat-icon amber">
+      <i class="fa-regular fa-clock"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">In Progress</span>
+      <span class="stat-value">{{ metrics.in_progress_issues }}</span>
+      <span class="stat-sub" style="color: #d97706;"><i class="fa-solid fa-arrow-trend-up"></i> Under active fix</span>
+    </div>
+  </div>
+
+  <!-- Resolved Issues Card -->
+  <div class="stat-card" style="border-left: 4px solid #10b981;">
+    <div class="stat-icon green">
+      <i class="fa-regular fa-circle-check"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">Resolved Issues</span>
+      <span class="stat-value">{{ metrics.resolved_issues }}</span>
+      <span class="stat-sub" style="color: #10b981;"><i class="fa-solid fa-arrow-trend-up"></i> Successfully fixed</span>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 1: Issue Status Distribution (Donut) & Defect Trend (Line) -->
+<div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px; margin-bottom: 24px;">
+  <!-- Issue Status Distribution Donut -->
+  <div class="card">
+    <div class="card-header" style="display: flex; align-items: center; justify-content: space-between;">
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-chart-pie" style="color: var(--primary);"></i> Issue Status Distribution
+      </h3>
+    </div>
+    <div class="card-body" style="display: flex; align-items: center; justify-content: center; gap: 24px; padding: 24px;">
+      <div style="position: relative; width: 180px; height: 180px;">
+        <canvas id="statusDonutChart"></canvas>
+        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;">
+          <span style="font-size: 1.6rem; font-weight: 800; color: #0f172a; line-height: 1;">{{ metrics.total_issues }}</span>
+          <span style="font-size: 0.72rem; color: #64748b; font-weight: 600; text-transform: uppercase;">Total</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 14px; min-width: 140px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="width: 12px; height: 12px; border-radius: 50%; background: #3b82f6;"></span>
+          <span style="font-size: 0.88rem; color: #1e293b; font-weight: 600;">Open</span>
+          <span style="margin-left: auto; font-size: 0.82rem; color: #64748b;">{{ metrics.open_issues }} ({{ metrics.status_distribution.open_pct }}%)</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="width: 12px; height: 12px; border-radius: 50%; background: #f59e0b;"></span>
+          <span style="font-size: 0.88rem; color: #1e293b; font-weight: 600;">In Progress</span>
+          <span style="margin-left: auto; font-size: 0.82rem; color: #64748b;">{{ metrics.in_progress_issues }} ({{ metrics.status_distribution.in_progress_pct }}%)</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="width: 12px; height: 12px; border-radius: 50%; background: #10b981;"></span>
+          <span style="font-size: 0.88rem; color: #1e293b; font-weight: 600;">Resolved</span>
+          <span style="margin-left: auto; font-size: 0.82rem; color: #64748b;">{{ metrics.resolved_issues }} ({{ metrics.status_distribution.resolved_pct }}%)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Defect Trend Line Chart -->
+  <div class="card">
+    <div class="card-header" style="display: flex; align-items: center; justify-content: space-between;">
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-arrow-trend-up" style="color: #0284c7;"></i> Defect Trend
+      </h3>
+      <div style="display: flex; align-items: center; gap: 16px; font-size: 0.8rem;">
+        <span style="display: flex; align-items: center; gap: 6px; font-weight: 600; color: #0284c7;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #0284c7;"></span> Total Issues
+        </span>
+        <span style="display: flex; align-items: center; gap: 6px; font-weight: 600; color: #10b981;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #10b981;"></span> Resolved
+        </span>
+      </div>
+    </div>
+    <div class="card-body" style="padding: 20px;">
+      <div style="height: 220px; width: 100%;">
+        <canvas id="defectTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 2: Severity-wise Issues (Bar) + Key Metrics + Project Quality Insights -->
+<div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+  <!-- Severity-wise Issues Bar Chart -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-chart-simple" style="color: #ef4444;"></i> Severity-wise Issues
+      </h3>
+    </div>
+    <div class="card-body" style="padding: 20px;">
+      <div style="height: 190px; width: 100%;">
+        <canvas id="severityBarChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Metrics Card -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i> Key Metrics
+      </h3>
+    </div>
+    <div class="card-body" style="display: flex; flex-direction: column; justify-content: space-around; padding: 20px 24px;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <span style="display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: #475569; font-weight: 500;">
+          <i class="fa-regular fa-hourglass-half" style="color: var(--primary); font-size: 1.1rem;"></i> Avg Resolution Time
+        </span>
+        <strong style="font-size: 1.15rem; color: #0f172a;">{{ metrics.avg_resolution_time }} days</strong>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid #f1f5f9;">
+        <span style="display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: #475569; font-weight: 500;">
+          <i class="fa-solid fa-circle-notch" style="color: #10b981; font-size: 1.1rem;"></i> Resolution Rate
+        </span>
+        <strong style="font-size: 1.15rem; color: #10b981;">{{ metrics.resolution_rate }}%</strong>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid #f1f5f9;">
+        <span style="display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: #475569; font-weight: 500;">
+          <i class="fa-solid fa-bug-slash" style="color: #ef4444; font-size: 1.1rem;"></i> Defect Density
+        </span>
+        <strong style="font-size: 1.15rem; color: #0f172a;">{{ metrics.defect_density }} / KLOC</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project Quality Insights Card -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-trophy" style="color: #f59e0b;"></i> Project Quality Insights
+      </h3>
+    </div>
+    <div class="card-body" style="display: flex; flex-direction: column; justify-content: space-between; padding: 22px;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 8px; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; margin-bottom: 12px;">
+          <i class="fa-solid fa-circle-check"></i> {{ metrics.insights.badge }}
+        </div>
+        <p style="font-size: 0.92rem; color: #475569; line-height: 1.5; margin: 0;">
+          {{ metrics.insights.message }}
+        </p>
+      </div>
+      <div style="text-align: right; margin-top: 14px;">
+        <i class="fa-solid fa-chart-line" style="font-size: 2.8rem; color: #10b981; opacity: 0.85;"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Action Bar -->
+<div style="display: flex; justify-content: flex-end; gap: 12px;">
+  <a href="{{ url_for('analytics.export_analytics_pdf', project_id=selected_project_id) }}" target="_blank" class="btn btn-primary" style="padding: 10px 22px; font-weight: 600;">
+    <i class="fa-solid fa-file-pdf"></i> Export Report (PDF)
+  </a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // 1. Status Donut Chart
+  const statusCtx = document.getElementById("statusDonutChart").getContext("2d");
+  new Chart(statusCtx, {
+    type: "doughnut",
+    data: {
+      labels: ["Open", "In Progress", "Resolved"],
+      datasets: [{
+        data: [{{ metrics.open_issues }}, {{ metrics.in_progress_issues }}, {{ metrics.resolved_issues }}],
+        backgroundColor: ["#3b82f6", "#f59e0b", "#10b981"],
+        borderWidth: 2,
+        borderColor: "#ffffff"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "75%",
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+
+  // 2. Defect Trend Line Chart
+  const trendCtx = document.getElementById("defectTrendChart").getContext("2d");
+  new Chart(trendCtx, {
+    type: "line",
+    data: {
+      labels: {{ metrics.monthly_trends.months | tojson }},
+      datasets: [
+        {
+          label: "Total Issues",
+          data: {{ metrics.monthly_trends.totals | tojson }},
+          borderColor: "#0284c7",
+          backgroundColor: "rgba(2, 132, 199, 0.08)",
+          tension: 0.3,
+          fill: true,
+          pointBackgroundColor: "#0284c7",
+          pointRadius: 4
+        },
+        {
+          label: "Resolved",
+          data: {{ metrics.monthly_trends.resolved | tojson }},
+          borderColor: "#10b981",
+          backgroundColor: "rgba(16, 185, 129, 0.08)",
+          tension: 0.3,
+          fill: true,
+          pointBackgroundColor: "#10b981",
+          pointRadius: 4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: "#f1f5f9" }
+        },
+        x: {
+          grid: { display: false }
+        }
+      }
+    }
+  });
+
+  // 3. Severity-wise Issues Bar Chart
+  const sevCtx = document.getElementById("severityBarChart").getContext("2d");
+  new Chart(sevCtx, {
+    type: "bar",
+    data: {
+      labels: ["Critical", "High", "Medium", "Low"],
+      datasets: [{
+        label: "Issues",
+        data: [
+          {{ metrics.severity_distribution.critical }},
+          {{ metrics.severity_distribution.high }},
+          {{ metrics.severity_distribution.medium }},
+          {{ metrics.severity_distribution.low }}
+        ],
+        backgroundColor: ["#ef4444", "#f97316", "#3b82f6", "#10b981"],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: "#f1f5f9" }
+        },
+        x: {
+          grid: { display: false }
+        }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

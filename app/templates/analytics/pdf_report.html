@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BugFlow - Software Quality & Project Analytics Report</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; padding: 40px; margin: 0; background: #fff; line-height: 1.5; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 30px; }
+    .brand { font-size: 24px; font-weight: 800; color: #2563eb; }
+    .meta { font-size: 13px; color: #64748b; text-align: right; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 30px; }
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; }
+    .label { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px; }
+    .value { font-size: 26px; font-weight: 800; color: #0f172a; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th { text-align: left; background: #f1f5f9; padding: 10px 12px; font-size: 13px; border-bottom: 1px solid #cbd5e1; }
+    td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid #e2e8f0; }
+    .footer { margin-top: 50px; font-size: 12px; color: #94a3b8; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+    @media print { .no-print { display: none; } body { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+    <button onclick="window.print()" style="padding: 8px 16px; background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Print / Save as PDF</button>
+    <button onclick="window.close()" style="padding: 8px 16px; background: #e2e8f0; color: #334155; border: none; border-radius: 6px; cursor: pointer;">Close</button>
+  </div>
+
+  <div class="header">
+    <div>
+      <div class="brand">BugFlow</div>
+      <h2 style="margin: 6px 0 0 0; font-size: 20px;">Software Quality & Project Analytics Report</h2>
+      <p style="margin: 4px 0 0 0; color: #64748b; font-size: 14px;">Project: <strong>{{ current_project.name if current_project else 'Smart Finance Insights' }}</strong></p>
+    </div>
+    <div class="meta">
+      <div>Generated on: <strong>{{ metrics.monthly_trends.months[-1] }} 2026</strong></div>
+      <div>Prepared by: <strong>{{ user.name }} ({{ user.role }})</strong></div>
+      <div>Status: <span style="color: #10b981; font-weight: 700;">{{ metrics.insights.badge }}</span></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Total Issues</div>
+      <div class="value">{{ metrics.total_issues }}</div>
+    </div>
+    <div class="card">
+      <div class="label">Open Issues</div>
+      <div class="value" style="color: #ef4444;">{{ metrics.open_issues }}</div>
+    </div>
+    <div class="card">
+      <div class="label">In Progress</div>
+      <div class="value" style="color: #d97706;">{{ metrics.in_progress_issues }}</div>
+    </div>
+    <div class="card">
+      <div class="label">Resolved Issues</div>
+      <div class="value" style="color: #10b981;">{{ metrics.resolved_issues }}</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top: 30px; font-size: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">Key Performance Indicators</h3>
+  <div class="grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 16px;">
+    <div class="card">
+      <div class="label">Average Resolution Time</div>
+      <div class="value" style="font-size: 20px;">{{ metrics.avg_resolution_time }} Days</div>
+      <span style="font-size: 12px; color: #64748b;">Target: &lt; 3.0 Days</span>
+    </div>
+    <div class="card">
+      <div class="label">Resolution Rate</div>
+      <div class="value" style="font-size: 20px; color: #10b981;">{{ metrics.resolution_rate }}%</div>
+      <span style="font-size: 12px; color: #64748b;">Target: &ge; 75%</span>
+    </div>
+    <div class="card">
+      <div class="label">Defect Density</div>
+      <div class="value" style="font-size: 20px;">{{ metrics.defect_density }} / KLOC</div>
+      <span style="font-size: 12px; color: #64748b;">Industry Std: &lt; 1.0</span>
+    </div>
+  </div>
+
+  <h3 style="margin-top: 30px; font-size: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">Top Modules by Defect Share</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Module Name</th>
+        <th>Total Defects</th>
+        <th>Defect Share (%)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in metrics.top_modules %}
+        <tr>
+          <td><strong>{{ m.name }}</strong></td>
+          <td>{{ m.count }}</td>
+          <td>{{ m.share_pct }}%</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="footer">
+    BugFlow Issue Tracking Platform &bull; Milestone 3 Analytics & Integrations Module
+  </div>
+</body>
+</html>

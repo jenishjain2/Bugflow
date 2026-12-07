@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block page_title %}Technical Documentation & API Reference - BugFlow{% endblock %}
+
+{% block content %}
+<!-- Top Header -->
+<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+  <div style="display: flex; align-items: center; gap: 14px;">
+    <div style="width: 44px; height: 44px; border-radius: 12px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.35rem;">
+      <i class="fa-solid fa-book-open"></i>
+    </div>
+    <div>
+      <h1 style="font-size: 1.5rem; font-weight: 700; color: #0f172a; margin: 0;">Technical Documentation & API Reference</h1>
+      <p style="font-size: 0.88rem; color: #64748b; margin: 3px 0 0 0;">Comprehensive architectural guide, step-by-step workflow, and REST API specification</p>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 10px;">
+    <a href="{{ url_for('api.api_download_postman_collection') }}" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem;">
+      <i class="fa-solid fa-file-code" style="color: #f97316;"></i> Postman Collection
+    </a>
+    <a href="{{ url_for('milestone4.final_demo_dashboard') }}" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem;">
+      <i class="fa-solid fa-trophy"></i> Final Demonstration &rarr;
+    </a>
+  </div>
+</div>
+
+<!-- Tabs Navigation -->
+<div class="tabs-container">
+  <div class="tabs-header" style="margin-bottom: 20px;">
+    <button type="button" class="tab-btn active" data-tab="tabWorkflow">
+      <i class="fa-solid fa-list-ol"></i> Step-by-Step Workflow
+    </button>
+    <button type="button" class="tab-btn" data-tab="tabApiExplorer">
+      <i class="fa-solid fa-code"></i> REST API Explorer
+    </button>
+    <button type="button" class="tab-btn" data-tab="tabArchitecture">
+      <i class="fa-solid fa-network-wired"></i> Architecture & Database
+    </button>
+    <button type="button" class="tab-btn" data-tab="tabRoles">
+      <i class="fa-solid fa-users-gear"></i> Role Permissions Guide
+    </button>
+    <button type="button" class="tab-btn" data-tab="tabDeployment">
+      <i class="fa-solid fa-server"></i> Deployment Guide
+    </button>
+  </div>
+
+  <!-- TAB 1: 10-Step Workflow Explanation (Matching Image 8!) -->
+  <div class="tab-pane active" id="tabWorkflow">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-diagram-project" style="color: #2563eb;"></i> 2. Step-by-Step Workflow Explanation
+        </h3>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+          <table class="table" style="margin: 0; font-size: 0.88rem;">
+            <thead>
+              <tr style="background: #f8fafc;">
+                <th style="width: 80px;">Step</th>
+                <th style="width: 220px;">Module</th>
+                <th>Description</th>
+                <th style="width: 140px;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in workflow_steps %}
+                <tr>
+                  <td><span class="badge" style="background: #eff6ff; color: #2563eb; font-weight: 700; font-size: 0.84rem; padding: 4px 10px;">{{ s.step }}</span></td>
+                  <td><strong>{{ s.module }}</strong></td>
+                  <td style="color: #334155;">{{ s.desc }}</td>
+                  <td>
+                    <span class="badge" style="background: #dcfce7; color: #15803d; font-weight: 600; padding: 4px 10px;">
+                      <i class="fa-solid fa-check"></i> Integrated
+                    </span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: REST API Explorer -->
+  <div class="tab-pane" id="tabApiExplorer">
+    <div class="card">
+      <div class="card-header" style="display: flex; align-items: center; justify-content: space-between;">
+        <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-code" style="color: #2563eb;"></i> Interactive REST API Specification
+        </h3>
+        <span style="font-size: 0.8rem; color: #64748b;">All endpoints respond in &lt; 300 ms</span>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+          <table class="table" style="margin: 0; font-size: 0.85rem;">
+            <thead>
+              <tr style="background: #f8fafc;">
+                <th style="width: 90px;">Method</th>
+                <th style="width: 240px;">Endpoint Path</th>
+                <th style="width: 140px;">Auth Level</th>
+                <th>Description & Function</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for api in api_endpoints %}
+                <tr>
+                  <td>
+                    {% if api.method == 'GET' %}
+                      <span class="badge" style="background: #eff6ff; color: #1d4ed8; font-weight: 700;">{{ api.method }}</span>
+                    {% elif api.method == 'POST' %}
+                      <span class="badge" style="background: #dcfce7; color: #15803d; font-weight: 700;">{{ api.method }}</span>
+                    {% elif api.method == 'PUT' %}
+                      <span class="badge" style="background: #fef3c7; color: #b45309; font-weight: 700;">{{ api.method }}</span>
+                    {% elif api.method == 'PATCH' %}
+                      <span class="badge" style="background: #f3e8ff; color: #7e22ce; font-weight: 700;">{{ api.method }}</span>
+                    {% elif api.method == 'DELETE' %}
+                      <span class="badge" style="background: #fee2e2; color: #dc2626; font-weight: 700;">{{ api.method }}</span>
+                    {% endif %}
+                  </td>
+                  <td><code>{{ api.path }}</code></td>
+                  <td style="color: #64748b; font-size: 0.8rem;">{{ api.auth }}</td>
+                  <td style="color: #334155;">{{ api.desc }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Architecture & Database ERD -->
+  <div class="tab-pane" id="tabArchitecture">
+    <div class="card" style="margin-bottom: 24px;">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-database" style="color: #2563eb;"></i> Database Schema & Entity Relationships</h3>
+      </div>
+      <div class="card-body" style="font-size: 0.88rem; line-height: 1.6; color: #334155;">
+        <p>BugFlow utilizes a relational schema built with <strong>SQLAlchemy ORM</strong> supporting both embedded <strong>SQLite</strong> and enterprise <strong>PostgreSQL</strong>:</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 14px;">
+          <div style="padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
+            <strong style="color: #2563eb; display: block; margin-bottom: 4px;">users</strong>
+            <span style="font-size: 0.8rem; color: #64748b;">id, name, email, password_hash (bcrypt), role, is_active, created_date</span>
+          </div>
+          <div style="padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
+            <strong style="color: #2563eb; display: block; margin-bottom: 4px;">issues (Indexed)</strong>
+            <span style="font-size: 0.8rem; color: #64748b;">id, issue_code (indexed), title, description, issue_type, severity, priority, status (indexed), project_id, assigned_to</span>
+          </div>
+          <div style="padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
+            <strong style="color: #2563eb; display: block; margin-bottom: 4px;">sprints</strong>
+            <span style="font-size: 0.8rem; color: #64748b;">id, name, goal, start_date, end_date, status (Active/Completed), project_id</span>
+          </div>
+          <div style="padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
+            <strong style="color: #2563eb; display: block; margin-bottom: 4px;">github_commits</strong>
+            <span style="font-size: 0.8rem; color: #64748b;">id, commit_hash, commit_message, author, branch, repository, issue_id (FK)</span>
+          </div>
+          <div style="padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
+            <strong style="color: #2563eb; display: block; margin-bottom: 4px;">pipeline_runs</strong>
+            <span style="font-size: 0.8rem; color: #64748b;">id, run_number, workflow_name, status, tests_passed, tests_failed, related_issue_id</span>
+          </div>
+          <div style="padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
+            <strong style="color: #2563eb; display: block; margin-bottom: 4px;">performance_logs</strong>
+            <span style="font-size: 0.8rem; color: #64748b;">id, endpoint, method, response_time_ms, db_query_time_ms, status_code, timestamp</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: Role-Based Permissions Guide -->
+  <div class="tab-pane" id="tabRoles">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-users" style="color: #2563eb;"></i> Role-Based Access Control (RBAC) Specification</h3>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <table class="table" style="margin: 0; font-size: 0.85rem;">
+          <thead>
+            <tr style="background: #f8fafc;">
+              <th>Capability / Action</th>
+              <th style="text-align: center;">Admin</th>
+              <th style="text-align: center;">Project Manager</th>
+              <th style="text-align: center;">Developer</th>
+              <th style="text-align: center;">Tester</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Manage Users & Roles</td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+              <td style="text-align: center; color: #cbd5e1;">&times;</td>
+              <td style="text-align: center; color: #cbd5e1;">&times;</td>
+              <td style="text-align: center; color: #cbd5e1;">&times;</td>
+            </tr>
+            <tr>
+              <td>Manage Projects & Sprints</td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+              <td style="text-align: center; color: #cbd5e1;">&times;</td>
+              <td style="text-align: center; color: #cbd5e1;">&times;</td>
+            </tr>
+            <tr>
+              <td>Create & Assign Issues</td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+            </tr>
+            <tr>
+              <td>Transition Status (Open &rarr; In Progress)</td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+              <td style="text-align: center; color: #cbd5e1;">&times;</td>
+            </tr>
+            <tr>
+              <td>QA Regression & Status Resolution (Testing &rarr; Resolved)</td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+              <td style="text-align: center; color: #cbd5e1;">&times;</td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+            </tr>
+            <tr>
+              <td>View Advanced Reports & Analytics</td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+              <td style="text-align: center; color: #10b981;"><i class="fa-solid fa-check"></i></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: Production Deployment Guide -->
+  <div class="tab-pane" id="tabDeployment">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-rocket" style="color: #2563eb;"></i> Production Deployment Specification</h3>
+      </div>
+      <div class="card-body" style="font-size: 0.88rem; color: #334155; line-height: 1.6;">
+        <h4 style="margin: 0 0 8px 0; color: #0f172a;">1. Environment Configuration</h4>
+        <p>Configure production environment variables in <code>.env</code> or system environment:</p>
+        <pre style="background: #1e293b; color: #f8fafc; padding: 14px; border-radius: 8px; font-size: 0.82rem; overflow-x: auto;">
+FLASK_ENV=production
+SECRET_KEY=production-super-secret-key-change-me
+DATABASE_URL=postgresql://bugflow_user:password@localhost:5432/bugflow_db
+PORT=8080
+        </pre>
+
+        <h4 style="margin: 18px 0 8px 0; color: #0f172a;">2. Production WSGI Server (Waitress / Gunicorn)</h4>
+        <pre style="background: #1e293b; color: #f8fafc; padding: 14px; border-radius: 8px; font-size: 0.82rem; overflow-x: auto;">
+# Run production WSGI server on port 8080
+python wsgi.py
+        </pre>
+
+        <h4 style="margin: 18px 0 8px 0; color: #0f172a;">3. Continuous Integration & Deployment (GitHub Actions)</h4>
+        <p>Automated workflow defined at <code>.github/workflows/ci-cd.yml</code> verifies test suites, lints code, and synchronizes deployment status upon pushing to <code>main</code>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

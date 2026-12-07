@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
+  <div>
+    <h1 style="font-size: 1.45rem; font-weight: 700; color: #0f172a;">User Management</h1>
+    <p style="font-size: 0.9rem; color: #64748b; margin-top: 2px;">Manage team members, roles, and system access.</p>
+  </div>
+  <button class="btn btn-primary" onclick="openModal('createUserModal')">
+    <i class="fa-solid fa-user-plus"></i> &nbsp;Add User
+  </button>
+</div>
+
+<!-- Users Table matching Day 1 Screenshot #3 -->
+<div class="card">
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Created Date</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>{{ u.id }}</td>
+            <td style="font-weight: 600; color: #0f172a;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="user-avatar" style="width: 24px; height: 24px; font-size: 0.72rem;">{{ u.name[0] | upper }}</span>
+                {{ u.name }}
+              </div>
+            </td>
+            <td>{{ u.email }}</td>
+            <td>
+              <span class="badge" style="background: #e0e7ff; color: #4338ca;">
+                {{ u.role }}
+              </span>
+            </td>
+            <td style="color: #64748b;">{{ u.created_date.strftime('%b %d, %Y') if u.created_date else '' }}</td>
+            <td style="text-align: right;">
+              <button class="btn btn-outline btn-sm" onclick="openEditUserModal('{{ u.id }}', '{{ u.name | escape }}', '{{ u.email }}', '{{ u.role }}')">
+                Edit
+              </button>
+              {% if u.id != current_user.id %}
+                <form method="POST" action="{{ url_for('users.delete_user', user_id=u.id) }}" style="display: inline;" onsubmit="return confirm('Delete user {{ u.name }}?');">
+                  <button type="submit" class="btn btn-outline btn-sm" style="color: #dc2626; border-color: #fecaca;">Delete</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal-overlay" id="createUserModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Add New User</h3>
+      <button class="action-btn" onclick="closeModal('createUserModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('users.create_user') }}">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" name="name" class="form-control" required placeholder="e.g. Arun S">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input type="email" name="email" class="form-control" required placeholder="user@bugflow.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role *</label>
+          <select name="role" class="form-control" required>
+            {% for r in roles %}
+              <option value="{{ r }}">{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Temporary Password *</label>
+          <input type="password" name="password" class="form-control" required placeholder="••••••••">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('createUserModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add User</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal-overlay" id="editUserModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Edit User</h3>
+      <button class="action-btn" onclick="closeModal('editUserModal')">&times;</button>
+    </div>
+    <form id="editUserForm" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" name="name" id="editUserName" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input type="email" name="email" id="editUserEmail" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role *</label>
+          <select name="role" id="editUserRole" class="form-control" required>
+            {% for r in roles %}
+              <option value="{{ r }}">{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">New Password (leave blank to keep current)</label>
+          <input type="password" name="password" class="form-control" placeholder="••••••••">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('editUserModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function openEditUserModal(id, name, email, role) {
+    document.getElementById('editUserForm').action = `/users/${id}/edit`;
+    document.getElementById('editUserName').value = name;
+    document.getElementById('editUserEmail').value = email;
+    document.getElementById('editUserRole').value = role;
+    openModal('editUserModal');
+  }
+</script>
+{% endblock %}

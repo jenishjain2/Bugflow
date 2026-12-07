@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+
+{% block page_title %}{{ issue.issue_code }} - Details & GitHub Updates{% endblock %}
+
+{% block content %}
+<!-- Breadcrumbs & Back matching Day 5 Page 27 Mockup -->
+<div style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
+  <a href="{{ url_for('issues.list_issues') }}" class="btn btn-outline btn-sm" style="font-weight: 600; padding: 6px 14px;">
+    <i class="fa-solid fa-arrow-left"></i> Back to Issues
+  </a>
+  <div style="font-size: 0.85rem; color: #64748b;">
+    Issues &rsaquo; <strong>{{ issue.issue_code }}</strong>
+  </div>
+</div>
+
+<!-- Header Card matching Day 5 Mockup -->
+<div class="card" style="margin-bottom: 20px;">
+  <div class="card-body" style="padding: 22px 24px;">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <div style="background: #fee2e2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px 18px; text-align: center;">
+          <strong style="color: #dc2626; font-size: 1.15rem; display: block;">{{ issue.issue_code }}</strong>
+          <span style="font-size: 0.72rem; color: #ef4444; font-weight: 700; text-transform: uppercase;">{{ issue.issue_type }}</span>
+        </div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <h1 style="font-size: 1.45rem; font-weight: 700; color: #0f172a; margin: 0;">
+              {{ issue.title }}
+            </h1>
+            <span class="badge badge-{{ issue.severity.lower() }}" style="font-size: 0.8rem; padding: 4px 10px;">
+              {{ issue.severity }}
+            </span>
+          </div>
+          <p style="color: #64748b; font-size: 0.9rem; margin: 4px 0 0 0;">
+            {{ issue.description }}
+          </p>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <a href="{{ url_for('issues.edit_issue', issue_id=issue.id) }}" class="btn btn-primary btn-sm" style="padding: 8px 16px;">
+          <i class="fa-regular fa-pen-to-square"></i> Edit Issue
+        </a>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openModal('uploadFileModal')">
+          <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload File
+        </button>
+      </div>
+    </div>
+
+    <!-- Metadata Grid matching Day 5 Page 27 Mockup -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border-color);">
+      <div>
+        <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Assigned To</span>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <span class="user-avatar" style="width: 22px; height: 22px; font-size: 0.7rem; background: #2563eb;">{{ (issue.assignee.name if issue.assignee else 'R')[0] }}</span>
+          <span style="font-size: 0.88rem; font-weight: 600; color: #1e293b; cursor: pointer;" onclick="openAssignModal('{{ issue.id }}', '{{ issue.issue_code }}', '{{ issue.assigned_to or '' }}')">
+            {{ issue.assignee.name if issue.assignee else 'Unassigned' }}
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Created On</span>
+        <span style="font-size: 0.88rem; font-weight: 600; color: #0f172a;">
+          <i class="fa-regular fa-calendar" style="color: #64748b; font-size: 0.8rem; margin-right: 4px;"></i>
+          {{ issue.created_date.strftime('%b %d, %Y') if issue.created_date else 'Oct 28, 2026' }}
+        </span>
+      </div>
+
+      <div>
+        <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Status</span>
+        <button class="btn btn-sm badge-{{ issue.status.lower().replace(' ', '-') }}"
+                style="padding: 4px 10px; font-weight: 700; cursor: pointer; border: 1px solid rgba(0,0,0,0.08);"
+                onclick="openStatusModal('{{ issue.id }}', '{{ issue.issue_code }}', '{{ issue.status }}')">
+          <i class="fa-solid fa-arrows-spin"></i> {{ issue.status }} &nbsp;<i class="fa-solid fa-angle-down"></i>
+        </button>
+      </div>
+
+      <div>
+        <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Module</span>
+        <span style="font-size: 0.88rem; font-weight: 600; color: #0f172a;">
+          <i class="fa-solid fa-cube" style="color: #64748b; font-size: 0.8rem; margin-right: 4px;"></i>
+          {{ issue.affected_module or 'Authentication' }}
+        </span>
+      </div>
+
+      <div>
+        <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Priority</span>
+        <span class="badge badge-{{ issue.p_code.lower() }}">
+          {{ issue.p_code }}
+        </span>
+      </div>
+
+      <div>
+        <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Project</span>
+        <span style="font-size: 0.88rem; font-weight: 600; color: #0f172a;">{{ issue.project.name if issue.project else 'Smart Finance Insights' }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Two-Column Layout matching Day 5 Mockup -->
+<div style="display: grid; grid-template-columns: 1fr 340px; gap: 20px;">
+  <!-- Left Side: Tabs -->
+  <div>
+    <div class="card tabs-container">
+      <div class="card-header" style="border-bottom: none; padding-bottom: 0;">
+        <div class="tabs-header" style="margin-bottom: 0;">
+          <button class="tab-btn active" data-tab="tab-details"><i class="fa-regular fa-file-lines"></i> Description</button>
+          <button class="tab-btn" data-tab="tab-github"><i class="fa-brands fa-github"></i> GitHub Activity ({{ issue.github_commits.count() }})</button>
+          <button class="tab-btn" data-tab="tab-comments"><i class="fa-regular fa-comments"></i> Comments ({{ issue.comments.count() }})</button>
+          <button class="tab-btn" data-tab="tab-attachments"><i class="fa-solid fa-paperclip"></i> Attachments ({{ issue.attachments.count() }})</button>
+          <button class="tab-btn" data-tab="tab-activity"><i class="fa-regular fa-clock"></i> Timeline</button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- DESCRIPTION PANE -->
+        <div class="tab-pane active" id="tab-details">
+          <p style="font-size: 0.95rem; line-height: 1.6; color: #334155; margin-bottom: 16px;">
+            {{ issue.description }}
+          </p>
+
+          {% if issue.reproduction_steps %}
+            <div style="margin-top: 20px;">
+              <h4 style="font-size: 0.9rem; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Reproduction Steps</h4>
+              <div style="font-size: 0.92rem; line-height: 1.6; color: #334155; background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 14px; white-space: pre-wrap;">{{ issue.reproduction_steps }}</div>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- GITHUB ACTIVITY PANE (Day 5 Page 27 Mockup) -->
+        <div class="tab-pane" id="tab-github">
+          <!-- GitHub Integration Box -->
+          <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <i class="fa-brands fa-github" style="font-size: 1.8rem; color: #0f172a;"></i>
+                <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #0f172a;">GitHub Integration</h3>
+              </div>
+              <span class="badge" style="background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-weight: 700; padding: 5px 14px;">
+                <i class="fa-solid fa-circle-check"></i> Linked
+              </span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; align-items: center;">
+              <div>
+                <span style="font-size: 0.72rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Repository</span>
+                <p style="margin: 4px 0 0 0; font-weight: 700; color: var(--primary);">
+                  <i class="fa-solid fa-code-fork" style="font-size: 0.8rem; margin-right: 4px;"></i> BugFlow
+                  <a href="https://github.com/bugflow/bugflow" target="_blank" style="color: inherit; text-decoration: none; margin-left: 4px;"><i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem;"></i></a>
+                </p>
+              </div>
+
+              <div>
+                <span style="font-size: 0.72rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Commit ID</span>
+                <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px;">
+                  <code style="background: #eff6ff; color: #1d4ed8; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 0.9rem;">{{ issue.github_commits.first().commit_id[:7] if issue.github_commits.first() else 'a1f3e9d' }}</code>
+                  <button type="button" class="action-btn" title="Copy commit hash" onclick="navigator.clipboard.writeText('{{ issue.github_commits.first().commit_id if issue.github_commits.first() else 'a1f3e9d' }}'); alert('Commit ID copied!');">
+                    <i class="fa-regular fa-copy" style="font-size: 0.75rem;"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <span style="font-size: 0.72rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Commit Message</span>
+                <p style="margin: 4px 0 0 0; font-weight: 500; font-size: 0.88rem; color: #334155;">
+                  "{{ issue.github_commits.first().message if issue.github_commits.first() else 'Fixed login validation error' }}"
+                </p>
+              </div>
+
+              <div>
+                <a href="https://github.com/bugflow/bugflow" target="_blank" class="btn btn-primary btn-sm" style="font-weight: 600; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px;">
+                  <i class="fa-brands fa-github"></i> View on GitHub <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem;"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Commit Details Table -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <h4 style="font-size: 0.95rem; font-weight: 700; color: #0f172a; margin: 0; display: flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-code-commit" style="color: var(--primary);"></i> Commit Details
+              </h4>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Commit ID</th>
+                    <th>Message</th>
+                    <th>Author</th>
+                    <th>Date</th>
+                    <th>Files Changed</th>
+                    <th style="text-align: right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for c in issue.github_commits %}
+                    <tr>
+                      <td><code style="background: #eff6ff; color: #1d4ed8; padding: 2px 8px; border-radius: 4px; font-weight: 700;">{{ c.commit_id[:7] }}</code></td>
+                      <td style="font-weight: 500; color: #1e293b;">{{ c.message }}</td>
+                      <td>{{ c.author }}</td>
+                      <td style="color: #64748b; font-size: 0.8rem;">{{ c.committed_at.strftime('%b %d, %Y %I:%M %p') if c.committed_at else '' }}</td>
+                      <td><span class="badge" style="background: #ecfdf5; color: #065f46; font-family: monospace;">{{ c.files_changed }}</span></td>
+                      <td style="text-align: right;">
+                        <a href="{{ c.commit_url or 'https://github.com/bugflow/bugflow' }}" target="_blank" class="btn btn-outline btn-sm" style="font-size: 0.75rem; padding: 4px 10px;">
+                          <i class="fa-brands fa-github"></i> View Changes
+                        </a>
+                      </td>
+                    </tr>
+                  {% else %}
+                    <tr>
+                      <td><code style="background: #eff6ff; color: #1d4ed8; padding: 2px 8px; border-radius: 4px; font-weight: 700;">a1f3e9d</code></td>
+                      <td style="font-weight: 500; color: #1e293b;">Fixed login validation error</td>
+                      <td>Ravi</td>
+                      <td style="color: #64748b; font-size: 0.8rem;">Oct 28, 2026 04:45 PM</td>
+                      <td><span class="badge" style="background: #ecfdf5; color: #065f46; font-family: monospace;">+2 / -1</span></td>
+                      <td style="text-align: right;">
+                        <a href="https://github.com/bugflow/bugflow" target="_blank" class="btn btn-outline btn-sm" style="font-size: 0.75rem; padding: 4px 10px;">
+                          <i class="fa-brands fa-github"></i> View Changes
+                        </a>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMMENTS PANE -->
+        <div class="tab-pane" id="tab-comments">
+          <form method="POST" action="{{ url_for('issues.add_comment', issue_id=issue.id) }}" style="margin-bottom: 24px;">
+            <div style="border: 1px solid var(--border-color); border-radius: 10px; background: #fff; overflow: hidden;">
+              <textarea name="comment_text" class="form-control" rows="3" style="border: none; resize: vertical; padding: 12px;" placeholder="Write a comment..." required></textarea>
+              <div style="padding: 8px 12px; background: #f8fafc; border-top: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary btn-sm" style="padding: 6px 14px;">
+                  Post Comment
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            {% for c in issue.comments %}
+              <div style="border: 1px solid var(--border-color); border-radius: 10px; padding: 14px 16px; background: #fff;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                  <span style="font-weight: 700; font-size: 0.88rem; color: #0f172a;">{{ c.author.name if c.author else 'Ravi' }}</span>
+                  <span style="font-size: 0.75rem; color: #94a3b8;">{{ c.created_date.strftime('%b %d, %Y %I:%M %p') if c.created_date else '' }}</span>
+                </div>
+                <p style="font-size: 0.88rem; color: #334155; margin: 0;">{{ c.comment_text }}</p>
+              </div>
+            {% else %}
+              <p style="font-size: 0.85rem; color: #94a3b8; text-align: center; padding: 20px;">No comments yet.</p>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- ATTACHMENTS PANE -->
+        <div class="tab-pane" id="tab-attachments">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700;">Files</h4>
+            <button class="btn btn-outline btn-sm" onclick="openModal('uploadFileModal')">Upload</button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px;">
+            {% for att in issue.attachments %}
+              <div style="border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 0.85rem; font-weight: 600;">{{ att.filename }}</span>
+                <a href="{{ url_for('attachments.download_attachment', attachment_id=att.id) }}" class="action-btn"><i class="fa-solid fa-download"></i></a>
+              </div>
+            {% else %}
+              <p style="font-size: 0.85rem; color: #94a3b8; padding: 16px;">No attachments uploaded.</p>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- TIMELINE PANE -->
+        <div class="tab-pane" id="tab-activity">
+          <div class="activity-timeline">
+            {% for act in issue.activities %}
+              <div class="activity-item">
+                <div class="activity-dot"></div>
+                <div class="activity-desc">{{ act.description }}</div>
+                <div class="activity-meta">{{ act.actor.name if act.actor else 'System' }} &bull; {{ act.created_date.strftime('%b %d, %I:%M %p') if act.created_date else '' }}</div>
+              </div>
+            {% else %}
+              <p style="font-size: 0.85rem; color: #94a3b8;">No activity logged.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side Widgets matching Day 5 Page 27 Mockup -->
+  <div>
+    <!-- Issue Summary Widget -->
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-header">
+        <h3 class="card-title" style="font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-chart-pie" style="color: var(--primary);"></i> Issue Summary
+        </h3>
+      </div>
+      <div class="card-body" style="padding: 16px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div style="background: #eff6ff; border-radius: 8px; padding: 10px; border-left: 3px solid #2563eb;">
+            <span style="font-size: 0.72rem; color: #64748b; display: block;">Total Issues</span>
+            <strong style="font-size: 1.15rem; color: #1e3a8a;">100</strong>
+          </div>
+          <div style="background: #ecfdf5; border-radius: 8px; padding: 10px; border-left: 3px solid #10b981;">
+            <span style="font-size: 0.72rem; color: #065f46; display: block;">Resolved</span>
+            <strong style="font-size: 1.15rem; color: #065f46;">40</strong>
+          </div>
+          <div style="background: #fffbeb; border-radius: 8px; padding: 10px; border-left: 3px solid #f59e0b;">
+            <span style="font-size: 0.72rem; color: #92400e; display: block;">In Progress</span>
+            <strong style="font-size: 1.15rem; color: #92400e;">20</strong>
+          </div>
+          <div style="background: #fef2f2; border-radius: 8px; padding: 10px; border-left: 3px solid #ef4444;">
+            <span style="font-size: 0.72rem; color: #991b1b; display: block;">Open</span>
+            <strong style="font-size: 1.15rem; color: #991b1b;">40</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity Stream matching Day 5 Mockup -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title" style="font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-regular fa-clock" style="color: #64748b;"></i> Recent Activity
+        </h3>
+      </div>
+      <div class="card-body" style="padding: 16px;">
+        <div class="activity-timeline">
+          <div class="activity-item">
+            <div class="activity-dot" style="background: #2563eb;"></div>
+            <div class="activity-desc" style="font-size: 0.82rem;"><strong>Code pushed to GitHub</strong><br><span style="color: #64748b; font-size: 0.72rem;">Oct 28, 2026 &bull; 04:45 PM</span><br><code style="font-size: 0.75rem; background: #eff6ff; color: #1d4ed8; padding: 1px 4px;">Commit: a1f3e9d</code></div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background: #10b981;"></div>
+            <div class="activity-desc" style="font-size: 0.82rem;"><strong>Status updated to In Progress</strong><br><span style="color: #64748b; font-size: 0.72rem;">Oct 28, 2026 &bull; 04:40 PM</span></div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background: #8b5cf6;"></div>
+            <div class="activity-desc" style="font-size: 0.82rem;"><strong>Comment added by Ravi</strong><br><span style="color: #64748b; font-size: 0.72rem;">"Issue fix is in progress."</span><br><span style="color: #94a3b8; font-size: 0.7rem;">Oct 28, 2026 &bull; 04:35 PM</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Upload File -->
+<div class="modal-overlay" id="uploadFileModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Upload Attachment</h3>
+      <button class="action-btn" onclick="closeModal('uploadFileModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('attachments.upload_attachment', issue_id=issue.id) }}" enctype="multipart/form-data">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Select File *</label>
+          <input type="file" name="file" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description (Optional)</label>
+          <input type="text" name="description" class="form-control" placeholder="Screenshot of the defect or error log">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('uploadFileModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Upload</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

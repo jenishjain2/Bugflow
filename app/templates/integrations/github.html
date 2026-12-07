@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block page_title %}GitHub Integration & Commit Tracking{% endblock %}
+
+{% block content %}
+<!-- Top Header matching Day 5 Mockup -->
+<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+  <div style="display: flex; align-items: center; gap: 14px;">
+    <div style="width: 44px; height: 44px; border-radius: 12px; background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+      <i class="fa-brands fa-github"></i>
+    </div>
+    <div>
+      <h1 style="font-size: 1.5rem; font-weight: 700; color: #0f172a; margin: 0;">GitHub Integration</h1>
+      <p style="font-size: 0.88rem; color: #64748b; margin: 3px 0 0 0;">Connect repositories, trace commits, and synchronize development activities</p>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <span class="badge" style="background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 7px 14px; font-size: 0.82rem; font-weight: 600;">
+      <i class="fa-solid fa-circle-check"></i> Connected to GitHub
+    </span>
+    <button type="button" class="btn btn-primary btn-sm" onclick="openModal('simulateCommitModal')" style="padding: 8px 16px; font-weight: 600;">
+      <i class="fa-solid fa-code-commit"></i> Simulate Code Push
+    </button>
+  </div>
+</div>
+
+<!-- GitHub Repository Info Card -->
+<div class="card" style="margin-bottom: 24px;">
+  <div class="card-body" style="padding: 24px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; align-items: center;">
+      <div>
+        <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 6px;">Repository</span>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <i class="fa-brands fa-github" style="font-size: 1.2rem; color: #0f172a;"></i>
+          <a href="https://github.com/bugflow/bugflow" target="_blank" style="font-size: 1.05rem; font-weight: 700; color: var(--primary); text-decoration: none;">
+            BugFlow <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.75rem;"></i>
+          </a>
+        </div>
+        <span style="font-size: 0.78rem; color: #94a3b8; margin-top: 4px; display: block;">Branch: <code>main</code></span>
+      </div>
+
+      <div>
+        <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 6px;">Latest Commit</span>
+        {% if latest_commit %}
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <code style="background: #eff6ff; color: #1d4ed8; padding: 2px 8px; border-radius: 4px; font-weight: 700;">{{ latest_commit.commit_id[:7] }}</code>
+            <span style="font-size: 0.85rem; font-weight: 500; color: #1e293b; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ latest_commit.message }}</span>
+          </div>
+          <span style="font-size: 0.78rem; color: #94a3b8; margin-top: 4px; display: block;">by {{ latest_commit.author }}</span>
+        {% else %}
+          <span style="font-size: 0.85rem; color: #94a3b8;">No commits recorded yet.</span>
+        {% endif %}
+      </div>
+
+      <div>
+        <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 6px;">Webhook Endpoint</span>
+        <code style="font-size: 0.8rem; background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px 10px; border-radius: 6px; display: inline-block;">/api/github/webhook</code>
+        <span style="font-size: 0.75rem; color: #10b981; display: block; margin-top: 4px;"><i class="fa-solid fa-circle-check"></i> Webhook Active</span>
+      </div>
+
+      <div>
+        <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 6px;">CI/CD Sync</span>
+        <span class="badge" style="background: #eff6ff; color: #1d4ed8; padding: 6px 12px; font-weight: 600;">
+          <i class="fa-solid fa-arrows-rotate"></i> Auto Status Sync Enabled
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Commits Table matching Day 5 Mockup -->
+<div class="card">
+  <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <div>
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-code-commit" style="color: var(--primary);"></i> Commit History & Issue Traceability
+      </h3>
+      <p style="font-size: 0.8rem; color: #64748b; margin: 4px 0 0 0;">Recent Git commits linked to software bugs and sprint deliverables</p>
+    </div>
+    <div style="position: relative; max-width: 240px; width: 100%;">
+      <i class="fa-solid fa-filter" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; color: #94a3b8;"></i>
+      <input type="text" class="form-control table-live-filter" placeholder="Filter commits..." style="padding: 6px 12px 6px 28px; font-size: 0.8rem; height: 32px;" data-target="#commitsTable">
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table" id="commitsTable">
+      <thead>
+        <tr>
+          <th>Commit ID</th>
+          <th>Message</th>
+          <th>Author</th>
+          <th>Date</th>
+          <th>Files Changed</th>
+          <th>Linked Issue</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in commits %}
+          <tr>
+            <td>
+              <div style="display: inline-flex; align-items: center; gap: 6px;">
+                <code style="background: #eff6ff; color: #1d4ed8; padding: 2px 8px; border-radius: 4px; font-weight: 700;">{{ c.commit_id[:7] }}</code>
+                <button type="button" class="action-btn" title="Copy commit hash" onclick="navigator.clipboard.writeText('{{ c.commit_id }}'); alert('Commit ID copied!');">
+                  <i class="fa-regular fa-copy" style="font-size: 0.75rem;"></i>
+                </button>
+              </div>
+            </td>
+            <td style="font-weight: 500; color: #1e293b;">
+              "{{ c.message }}"
+            </td>
+            <td style="color: #475569; font-weight: 500;">
+              <i class="fa-solid fa-user-ninja" style="color: #94a3b8; font-size: 0.75rem; margin-right: 4px;"></i> {{ c.author }}
+            </td>
+            <td style="color: #64748b; font-size: 0.8rem; white-space: nowrap;">
+              {{ c.committed_at.strftime('%b %d, %Y %I:%M %p') if c.committed_at else '' }}
+            </td>
+            <td>
+              <span class="badge" style="background: #ecfdf5; color: #065f46; font-family: monospace; font-size: 0.78rem;">
+                {{ c.files_changed }}
+              </span>
+            </td>
+            <td>
+              {% if c.issue %}
+                <a href="{{ url_for('issues.view_issue', issue_id=c.issue.id) }}" class="badge badge-type-bug" style="text-decoration: none;">
+                  {{ c.issue.issue_code }} &bull; {{ c.issue.title }}
+                </a>
+              {% else %}
+                <span style="font-size: 0.78rem; color: #94a3b8;">Unlinked</span>
+              {% endif %}
+            </td>
+            <td style="text-align: right;">
+              <a href="{{ c.commit_url or '#' }}" target="_blank" class="btn btn-outline btn-sm" style="font-size: 0.75rem; padding: 4px 10px;">
+                View Changes &rarr;
+              </a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 40px; color: #94a3b8;">
+              <i class="fa-brands fa-github" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>
+              No commits found. Use <strong>Simulate Code Push</strong> to push your first commit.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal: Simulate Code Push -->
+<div class="modal-overlay" id="simulateCommitModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-brands fa-github"></i> Simulate Git Push / Link Commit
+      </h3>
+      <button class="action-btn" onclick="closeModal('simulateCommitModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('integrations.link_commit') }}">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Link to Issue *</label>
+          <select name="issue_id" class="form-control" required>
+            <option value="">Select Defect Issue</option>
+            {% for i in issues %}
+              <option value="{{ i.id }}" {% if i.issue_code == 'BUG-101' %}selected{% endif %}>{{ i.issue_code }} &bull; {{ i.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Commit ID / SHA</label>
+          <input type="text" name="commit_id" class="form-control" placeholder="e.g. a1f3e9d (leave blank to auto-generate)" value="a1f3e9d">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Commit Message *</label>
+          <input type="text" name="message" class="form-control" placeholder="e.g. Fixed login validation error (BUG-101)" value="Fixed login validation error" required>
+        </div>
+        <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">Author</label>
+            <input type="text" name="author" class="form-control" value="Ravi">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Files Changed</label>
+            <input type="text" name="files_changed" class="form-control" value="+2 / -1">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('simulateCommitModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Push & Link Commit</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

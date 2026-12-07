@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block page_title %}Usability Testing Dashboard - BugFlow{% endblock %}
+
+{% block content %}
+<!-- Top Header matching Day 4 Mockup -->
+<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+  <div style="display: flex; align-items: center; gap: 14px;">
+    <div style="width: 44px; height: 44px; border-radius: 12px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.35rem;">
+      <i class="fa-solid fa-users-viewfinder"></i>
+    </div>
+    <div>
+      <h1 style="font-size: 1.5rem; font-weight: 700; color: #0f172a; margin: 0;">Usability Testing Dashboard</h1>
+      <p style="font-size: 0.88rem; color: #64748b; margin: 3px 0 0 0;">Test. Improve. Deliver a Better Experience.</p>
+    </div>
+  </div>
+
+  <span class="badge" style="background: #10b981; color: #ffffff; font-weight: 600; padding: 10px 18px; font-size: 0.88rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px;">
+    <i class="fa-solid fa-circle-check"></i>
+    <span>Usability Test Completed Successfully!</span>
+  </span>
+</div>
+
+<!-- 4 KPI Cards matching Day 4 Mockup -->
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 24px;">
+  <!-- Card 1: User Satisfaction -->
+  <div class="stat-card" style="border-left: 4px solid #2563eb;">
+    <div class="stat-icon blue">
+      <i class="fa-solid fa-users"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">User Satisfaction</span>
+      <span class="stat-value">{{ metrics.user_satisfaction }}%</span>
+      <span class="stat-sub" style="color: #10b981;"><i class="fa-solid fa-arrow-up"></i> 2% vs last week</span>
+    </div>
+  </div>
+
+  <!-- Card 2: Avg Task Time -->
+  <div class="stat-card" style="border-left: 4px solid #10b981;">
+    <div class="stat-icon green">
+      <i class="fa-solid fa-arrow-pointer"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">Avg Task Time</span>
+      <span class="stat-value">{{ metrics.avg_task_time }} min</span>
+      <span class="stat-sub" style="color: #10b981;"><i class="fa-solid fa-arrow-down"></i> 18% vs last week</span>
+    </div>
+  </div>
+
+  <!-- Card 3: Bugs Found -->
+  <div class="stat-card" style="border-left: 4px solid #a855f7;">
+    <div class="stat-icon purple">
+      <i class="fa-solid fa-bug"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">Bugs Found</span>
+      <span class="stat-value">{{ metrics.bugs_found }}</span>
+      <span class="stat-sub" style="color: #10b981;"><i class="fa-solid fa-arrow-down"></i> 40% vs last week</span>
+    </div>
+  </div>
+
+  <!-- Card 4: Issues Fixed -->
+  <div class="stat-card" style="border-left: 4px solid #f59e0b;">
+    <div class="stat-icon amber">
+      <i class="fa-solid fa-circle-check"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">Issues Fixed</span>
+      <span class="stat-value">{{ metrics.issues_fixed }}</span>
+      <span class="stat-sub" style="color: #10b981;"><i class="fa-solid fa-check-double"></i> 100% resolution</span>
+    </div>
+  </div>
+</div>
+
+<!-- Middle Row: Usability Metrics Trend, Feedback Summary Donut & Key Insights -->
+<div style="display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+  <!-- 1. Usability Metrics Trend (Dual Line Chart) -->
+  <div class="card">
+    <div class="card-header" style="display: flex; align-items: center; justify-content: space-between;">
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-chart-line" style="color: #2563eb;"></i> Usability Metrics Trend
+      </h3>
+      <div style="display: flex; align-items: center; gap: 12px; font-size: 0.75rem;">
+        <span style="display: flex; align-items: center; gap: 4px; color: #2563eb; font-weight: 600;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #2563eb;"></span> Satisfaction %
+        </span>
+        <span style="display: flex; align-items: center; gap: 4px; color: #10b981; font-weight: 600;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #10b981;"></span> Task Time (min)
+        </span>
+      </div>
+    </div>
+    <div class="card-body" style="padding: 16px;">
+      <div style="height: 220px; width: 100%;">
+        <canvas id="usabilityTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Feedback Summary (Donut Chart) -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-chart-pie" style="color: #06b6d4;"></i> Feedback Summary
+      </h3>
+    </div>
+    <div class="card-body" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px;">
+      <div style="position: relative; width: 150px; height: 150px; margin-bottom: 14px;">
+        <canvas id="feedbackDonutChart"></canvas>
+        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;">
+          <span style="font-size: 1.45rem; font-weight: 800; color: #0f172a; line-height: 1;">92%</span>
+          <span style="font-size: 0.72rem; color: #64748b; font-weight: 600;">Positive</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem; width: 100%;">
+        <div style="display: flex; justify-content: space-between;">
+          <span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-right: 6px;"></span> Positive</span>
+          <strong>92%</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3b82f6; margin-right: 6px;"></span> Neutral</span>
+          <strong>6%</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; margin-right: 6px;"></span> Negative</span>
+          <strong>2%</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Key Insights Card -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-regular fa-lightbulb" style="color: #f59e0b;"></i> Key Insights
+      </h3>
+    </div>
+    <div class="card-body" style="padding: 18px;">
+      <div style="display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 0.86rem; color: #1e293b;">
+          <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 1rem; margin-top: 2px; flex-shrink: 0;"></i>
+          <span>Users are highly satisfied with BugFlow navigation and responsiveness.</span>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 0.86rem; color: #1e293b;">
+          <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 1rem; margin-top: 2px; flex-shrink: 0;"></i>
+          <span>Navigation is easy to use across desktop and tablet viewport sizes.</span>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 0.86rem; color: #1e293b;">
+          <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 1rem; margin-top: 2px; flex-shrink: 0;"></i>
+          <span>Minor improvements in report export have been successfully implemented.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Row: Issues Fixed in Usability Testing & User Feedback -->
+<div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px;">
+  <!-- Issues Fixed Table -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-wrench" style="color: #2563eb;"></i> Issues Fixed in Usability Testing
+      </h3>
+    </div>
+    <div class="card-body" style="padding: 0;">
+      <div class="table-responsive">
+        <table class="table" style="margin: 0; font-size: 0.85rem;">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Issue Title</th>
+              <th>Issue Type</th>
+              <th>Status</th>
+              <th>Fixed On</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in fixed_issues %}
+              <tr>
+                <td><strong>{{ item.id }}</strong></td>
+                <td>{{ item.title }}</td>
+                <td>
+                  {% if item.type == 'Bug' %}
+                    <span class="badge" style="background: #fee2e2; color: #dc2626; font-weight: 600;">{{ item.type }}</span>
+                  {% else %}
+                    <span class="badge" style="background: #e0f2fe; color: #0284c7; font-weight: 600;">{{ item.type }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge" style="background: #dcfce7; color: #15803d; font-weight: 600; padding: 3px 8px;">
+                    <i class="fa-solid fa-check" style="font-size: 0.7rem;"></i> {{ item.status }}
+                  </span>
+                </td>
+                <td style="color: #64748b; font-size: 0.8rem;">{{ item.date }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Feedback Cards -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-regular fa-comment-dots" style="color: #2563eb;"></i> User Feedback
+      </h3>
+    </div>
+    <div class="card-body" style="padding: 16px; display: flex; flex-direction: column; gap: 14px;">
+      {% for fb in feedbacks %}
+        <div style="display: flex; align-items: flex-start; gap: 12px; padding: 12px; background: #f8fafc; border-radius: 10px; border: 1px solid #f1f5f9;">
+          <div style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.82rem; flex-shrink: 0;">
+            {{ fb.user_name[:2] | upper }}
+          </div>
+          <div style="flex: 1;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px;">
+              <strong style="font-size: 0.88rem; color: #0f172a;">{{ fb.user_name }}</strong>
+              <div style="color: #f59e0b; font-size: 0.75rem;">
+                {% for _ in range(fb.rating) %}<i class="fa-solid fa-star"></i>{% endfor %}
+              </div>
+            </div>
+            <p style="font-size: 0.82rem; color: #475569; margin: 0 0 4px 0;">"{{ fb.comment }}"</p>
+            <span style="font-size: 0.7rem; color: #94a3b8;">{{ fb.created_at.strftime('%b %d, %Y') if fb.created_at else '' }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // 1. Usability Trend Chart (Dual Line)
+  const ctxTrend = document.getElementById("usabilityTrendChart");
+  if (ctxTrend) {
+    new Chart(ctxTrend, {
+      type: "line",
+      data: {
+        labels: {{ trend_data.labels | tojson }},
+        datasets: [
+          {
+            label: "Satisfaction %",
+            data: {{ trend_data.satisfaction | tojson }},
+            borderColor: "#2563eb",
+            backgroundColor: "rgba(37, 99, 235, 0.08)",
+            borderWidth: 2,
+            tension: 0.35,
+            fill: false,
+            pointBackgroundColor: "#2563eb",
+            yAxisID: "y"
+          },
+          {
+            label: "Task Time (min)",
+            data: {{ trend_data.task_time | tojson }},
+            borderColor: "#10b981",
+            backgroundColor: "rgba(16, 185, 129, 0.08)",
+            borderWidth: 2,
+            tension: 0.35,
+            fill: false,
+            pointBackgroundColor: "#10b981",
+            yAxisID: "y1"
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: {
+            type: "linear",
+            position: "left",
+            min: 80,
+            max: 100,
+            ticks: { callback: v => v + "%" },
+            grid: { color: "#f1f5f9" }
+          },
+          y1: {
+            type: "linear",
+            position: "right",
+            min: 1.0,
+            max: 3.5,
+            ticks: { callback: v => v + "m" },
+            grid: { drawOnChartArea: false }
+          },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // 2. Feedback Donut Chart
+  const ctxFb = document.getElementById("feedbackDonutChart");
+  if (ctxFb) {
+    new Chart(ctxFb, {
+      type: "doughnut",
+      data: {
+        labels: ["Positive", "Neutral", "Negative"],
+        datasets: [{
+          data: [92, 6, 2],
+          backgroundColor: ["#10b981", "#3b82f6", "#cbd5e1"],
+          borderWidth: 0,
+          cutout: "75%"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

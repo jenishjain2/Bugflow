@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block page_title %}Tester Dashboard{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
+  <div>
+    <h1 style="font-size: 1.45rem; font-weight: 700; color: #0f172a;">Tester Dashboard</h1>
+    <p style="font-size: 0.9rem; color: #64748b; margin-top: 4px;">Welcome, {{ user.name }}! Log new bugs, execute regression test suites, and verify bug fixes.</p>
+  </div>
+  <a href="{{ url_for('issues.create_issue') }}" class="btn btn-primary">
+    <i class="fa-solid fa-bug"></i> &nbsp;Report New Issue
+  </a>
+</div>
+
+<!-- 4 Stat Cards for Tester -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon red">
+      <i class="fa-solid fa-bug"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">Reported Issues</span>
+      <span class="stat-value">{{ reported_count }}</span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon amber">
+      <i class="fa-solid fa-vial-virus"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">In Testing / Verify</span>
+      <span class="stat-value">{{ in_testing }}</span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon green">
+      <i class="fa-regular fa-circle-check"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">Resolved / Ready</span>
+      <span class="stat-value">{{ resolved_count }}</span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon blue">
+      <i class="fa-solid fa-box-archive"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">Verified & Closed</span>
+      <span class="stat-value">{{ closed_count }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Reported Issues Table -->
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Recent Reported Issues & Test Verification</h3>
+    <a href="{{ url_for('issues.create_issue') }}" class="btn btn-primary btn-sm">
+      <i class="fa-solid fa-plus"></i> New Defect
+    </a>
+  </div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Project</th>
+          <th>Severity</th>
+          <th>Status</th>
+          <th>Assigned Dev</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for issue in recent_issues %}
+          <tr>
+            <td>
+              <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" style="font-weight: 600; color: var(--primary); text-decoration: none;">
+                {{ issue.issue_code }}
+              </a>
+            </td>
+            <td style="font-weight: 500;">{{ issue.title }}</td>
+            <td style="color: #64748b;">{{ issue.project.name }}</td>
+            <td><span class="badge badge-{{ issue.severity | lower }}">{{ issue.severity }}</span></td>
+            <td><span class="badge badge-{{ issue.status.lower().replace(' ', '-') }}">{{ issue.status }}</span></td>
+            <td>{{ issue.assignee.name if issue.assignee else 'Unassigned' }}</td>
+            <td>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn btn-outline btn-sm" onclick="openStatusModal('{{ issue.id }}', '{{ issue.issue_code }}', '{{ issue.status }}')">
+                  <i class="fa-solid fa-check-double"></i> Verify Fix
+                </button>
+                <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" class="btn btn-outline btn-sm">
+                  <i class="fa-regular fa-eye"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

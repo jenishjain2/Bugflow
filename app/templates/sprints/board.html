@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block page_title %}{{ sprint.name }} - Sprint Board{% endblock %}
+
+{% block content %}
+<!-- Sprint Breadcrumbs -->
+<div style="font-size: 0.85rem; color: #64748b; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+  <a href="{{ url_for('sprints.list_sprints') }}" style="color: #64748b; text-decoration: none;">Sprints</a>
+  <span>&rsaquo;</span>
+  <span style="color: #0f172a; font-weight: 600;">{{ sprint.name }}</span>
+</div>
+
+<!-- Sprint Header matching Day 3 Mockup -->
+<div class="card" style="margin-bottom: 20px;">
+  <div class="card-body" style="padding: 20px 24px;">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+          <h1 style="font-size: 1.5rem; font-weight: 700; color: #0f172a; margin: 0;">
+            <i class="fa-regular fa-calendar-days" style="color: var(--primary);"></i> &nbsp;{{ sprint.name }}
+          </h1>
+          <span class="badge" style="background: #dcfce7; color: #15803d; font-size: 0.8rem; padding: 4px 10px;">
+            {{ sprint.status }}
+          </span>
+        </div>
+        <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 8px;">
+          <i class="fa-regular fa-clock"></i> &nbsp;{{ sprint.start_date.strftime('%b %d, %Y') if sprint.start_date else 'Start' }} &ndash; {{ sprint.end_date.strftime('%b %d, %Y') if sprint.end_date else 'End' }} (1 Week)
+        </div>
+        <p style="color: #334155; font-size: 0.92rem; margin: 0;">
+          <strong>Goal:</strong> {{ sprint.goal or 'Focus on fixing critical bugs and improving core features.' }}
+        </p>
+      </div>
+
+      <!-- Quick Metrics Summary matching Day 3 Mockup -->
+      <div style="display: flex; gap: 16px; align-items: center;">
+        <div style="text-align: center; padding: 10px 16px; background: #f8fafc; border: 1px solid var(--border-color); border-radius: 10px;">
+          <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600; display: block;">Total Issues</span>
+          <span style="font-size: 1.4rem; font-weight: 700; color: #0f172a;">{{ sprint.total_issues }}</span>
+        </div>
+        <div style="text-align: center; padding: 10px 16px; background: #ecfdf5; border: 1px solid #bbf7d0; border-radius: 10px;">
+          <span style="font-size: 0.75rem; color: #166534; text-transform: uppercase; font-weight: 600; display: block;">Completed</span>
+          <span style="font-size: 1.4rem; font-weight: 700; color: #15803d;">{{ sprint.completed_count }}</span>
+        </div>
+        <div style="text-align: center; padding: 10px 16px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;">
+          <span style="font-size: 0.75rem; color: #92400e; text-transform: uppercase; font-weight: 600; display: block;">In Progress</span>
+          <span style="font-size: 1.4rem; font-weight: 700; color: #b45309;">{{ sprint.in_progress_count }}</span>
+        </div>
+        <div style="text-align: center; padding: 10px 16px; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 10px;">
+          <span style="font-size: 0.75rem; color: #5b21b6; text-transform: uppercase; font-weight: 600; display: block;">Remaining</span>
+          <span style="font-size: 1.4rem; font-weight: 700; color: #7c3aed;">{{ sprint.remaining_count }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabs & Sprint Board matching Day 3 & Day 5 Mockup -->
+<div class="sprint-board" style="grid-template-columns: 280px 1fr 1fr 1fr; align-items: start;">
+  <!-- Column 1: Backlog -->
+  <div class="kanban-col">
+    <div class="kanban-col-header" style="background: #f1f5f9;">
+      <span class="kanban-col-title">
+        <i class="fa-solid fa-layer-group" style="color: #64748b;"></i> Backlog ({{ backlog_issues | length }})
+      </span>
+      <a href="{{ url_for('sprints.backlog') }}" class="btn btn-outline btn-sm" style="font-size: 0.72rem; padding: 3px 8px;">View All</a>
+    </div>
+
+    <div class="kanban-cards-container">
+      {% for issue in backlog_issues %}
+        <div class="kanban-card">
+          <div class="kanban-card-top">
+            <span style="font-weight: 700; font-size: 0.85rem; color: var(--primary);">{{ issue.issue_code }}</span>
+            <div style="display: flex; gap: 4px;">
+              <span class="badge badge-type-{{ issue.issue_type.lower().replace(' ', '-') }}">{{ issue.issue_type }}</span>
+              <span class="badge badge-{{ issue.p_code.lower() }}">{{ issue.p_code }}</span>
+            </div>
+          </div>
+          <div class="kanban-card-title">{{ issue.title }}</div>
+          <div class="kanban-card-footer">
+            <span style="font-size: 0.74rem; color: #64748b;">{{ issue.affected_module }}</span>
+            <form method="POST" action="{{ url_for('sprints.add_issue_to_sprint', sprint_id=sprint.id) }}" style="display: inline;">
+              <input type="hidden" name="issue_id" value="{{ issue.id }}">
+              <button type="submit" class="btn btn-primary btn-sm" style="padding: 3px 8px; font-size: 0.72rem;">
+                + Add to Sprint
+              </button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <p style="font-size: 0.82rem; color: #94a3b8; text-align: center; padding: 20px;">Backlog empty.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Column 2: To Do -->
+  <div class="kanban-col">
+    <div class="kanban-col-header" style="background: #eff6ff;">
+      <span class="kanban-col-title">
+        <i class="fa-regular fa-circle-check" style="color: #2563eb;"></i> To Do ({{ todo_issues | length }})
+      </span>
+      <a href="{{ url_for('issues.create_issue') }}" class="btn btn-outline btn-sm" style="font-size: 0.72rem; padding: 3px 8px;">+</a>
+    </div>
+
+    <div class="kanban-cards-container">
+      {% for issue in todo_issues %}
+        <div class="kanban-card">
+          <div class="kanban-card-top">
+            <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" style="font-weight: 700; font-size: 0.85rem; color: #0f172a; text-decoration: none;">
+              {{ issue.issue_code }}
+            </a>
+            <div style="display: flex; gap: 4px;">
+              <span class="badge badge-type-{{ issue.issue_type.lower().replace(' ', '-') }}">{{ issue.issue_type }}</span>
+              <span class="badge badge-{{ issue.p_code.lower() }}">{{ issue.p_code }}</span>
+            </div>
+          </div>
+          <div class="kanban-card-title">
+            <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" style="color: inherit; text-decoration: none;">
+              {{ issue.title }}
+            </a>
+          </div>
+          <div class="kanban-card-footer">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="user-avatar" style="width: 20px; height: 20px; font-size: 0.65rem;">{{ (issue.assignee.name if issue.assignee else 'U')[0] }}</span>
+              <span style="font-size: 0.75rem;">{{ issue.assignee.name if issue.assignee else 'Unassigned' }}</span>
+            </div>
+            <!-- Quick Move to In Progress -->
+            <form method="POST" action="{{ url_for('sprints.move_card') }}">
+              <input type="hidden" name="issue_id" value="{{ issue.id }}">
+              <input type="hidden" name="sprint_id" value="{{ sprint.id }}">
+              <input type="hidden" name="status" value="In Progress">
+              <button type="submit" class="btn btn-outline btn-sm" style="font-size: 0.72rem; padding: 3px 8px;" title="Move to In Progress">
+                Start &rarr;
+              </button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <p style="font-size: 0.82rem; color: #94a3b8; text-align: center; padding: 20px;">No issues in To Do.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Column 3: In Progress & Testing -->
+  <div class="kanban-col">
+    <div class="kanban-col-header" style="background: #fffbeb;">
+      <span class="kanban-col-title">
+        <i class="fa-regular fa-clock" style="color: #d97706;"></i> In Progress / Testing ({{ in_progress_issues | length + testing_issues | length }})
+      </span>
+    </div>
+
+    <div class="kanban-cards-container">
+      {% for issue in in_progress_issues %}
+        <div class="kanban-card" style="border-left: 3px solid #f59e0b;">
+          <div class="kanban-card-top">
+            <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" style="font-weight: 700; font-size: 0.85rem; color: #0f172a; text-decoration: none;">
+              {{ issue.issue_code }}
+            </a>
+            <div style="display: flex; gap: 4px;">
+              <span class="badge badge-in-progress">In Progress</span>
+              <span class="badge badge-{{ issue.p_code.lower() }}">{{ issue.p_code }}</span>
+            </div>
+          </div>
+          <div class="kanban-card-title">
+            <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" style="color: inherit; text-decoration: none;">
+              {{ issue.title }}
+            </a>
+          </div>
+          <div class="kanban-card-footer">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="user-avatar" style="width: 20px; height: 20px; font-size: 0.65rem; background: #0284c7;">{{ (issue.assignee.name if issue.assignee else 'U')[0] }}</span>
+              <span style="font-size: 0.75rem;">{{ issue.assignee.name if issue.assignee else 'Unassigned' }}</span>
+            </div>
+            <!-- Move to Testing -->
+            <form method="POST" action="{{ url_for('sprints.move_card') }}">
+              <input type="hidden" name="issue_id" value="{{ issue.id }}">
+              <input type="hidden" name="sprint_id" value="{{ sprint.id }}">
+              <input type="hidden" name="status" value="Testing">
+              <button type="submit" class="btn btn-outline btn-sm" style="font-size: 0.72rem; padding: 3px 8px; color: #7c3aed;">
+                Test &rarr;
+              </button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+
+      {% for issue in testing_issues %}
+        <div class="kanban-card" style="border-left: 3px solid #7c3aed;">
+          <div class="kanban-card-top">
+            <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" style="font-weight: 700; font-size: 0.85rem; color: #0f172a; text-decoration: none;">
+              {{ issue.issue_code }}
+            </a>
+            <div style="display: flex; gap: 4px;">
+              <span class="badge badge-testing">Testing</span>
+              <span class="badge badge-{{ issue.p_code.lower() }}">{{ issue.p_code }}</span>
+            </div>
+          </div>
+          <div class="kanban-card-title">
+            <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" style="color: inherit; text-decoration: none;">
+              {{ issue.title }}
+            </a>
+          </div>
+          <div class="kanban-card-footer">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="user-avatar" style="width: 20px; height: 20px; font-size: 0.65rem; background: #2563eb;">{{ (issue.assignee.name if issue.assignee else 'U')[0] }}</span>
+              <span style="font-size: 0.75rem;">{{ issue.assignee.name if issue.assignee else 'Unassigned' }}</span>
+            </div>
+            <!-- Move to Resolved -->
+            <form method="POST" action="{{ url_for('sprints.move_card') }}">
+              <input type="hidden" name="issue_id" value="{{ issue.id }}">
+              <input type="hidden" name="sprint_id" value="{{ sprint.id }}">
+              <input type="hidden" name="status" value="Resolved">
+              <button type="submit" class="btn btn-outline btn-sm" style="font-size: 0.72rem; padding: 3px 8px; color: #16a34a;">
+                Resolve &rarr;
+              </button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+
+      {% if not in_progress_issues and not testing_issues %}
+        <p style="font-size: 0.82rem; color: #94a3b8; text-align: center; padding: 20px;">No issues ongoing.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Column 4: Done -->
+  <div class="kanban-col">
+    <div class="kanban-col-header" style="background: #ecfdf5;">
+      <span class="kanban-col-title">
+        <i class="fa-solid fa-circle-check" style="color: #10b981;"></i> Done ({{ done_issues | length }})
+      </span>
+    </div>
+
+    <div class="kanban-cards-container">
+      {% for issue in done_issues %}
+        <div class="kanban-card" style="border-left: 3px solid #10b981;">
+          <div class="kanban-card-top">
+            <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" style="font-weight: 700; font-size: 0.85rem; color: #0f172a; text-decoration: none;">
+              {{ issue.issue_code }}
+            </a>
+            <div style="display: flex; gap: 4px;">
+              <span class="badge badge-resolved">{{ issue.status }}</span>
+              <span class="badge badge-{{ issue.p_code.lower() }}">{{ issue.p_code }}</span>
+            </div>
+          </div>
+          <div class="kanban-card-title">
+            <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" style="color: inherit; text-decoration: none;">
+              {{ issue.title }}
+            </a>
+          </div>
+          <div class="kanban-card-footer">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="user-avatar" style="width: 20px; height: 20px; font-size: 0.65rem; background: #16a34a;">{{ (issue.assignee.name if issue.assignee else 'U')[0] }}</span>
+              <span style="font-size: 0.75rem;">{{ issue.assignee.name if issue.assignee else 'Unassigned' }}</span>
+            </div>
+            <!-- Move to Closed -->
+            {% if issue.status == 'Resolved' %}
+              <form method="POST" action="{{ url_for('sprints.move_card') }}">
+                <input type="hidden" name="issue_id" value="{{ issue.id }}">
+                <input type="hidden" name="sprint_id" value="{{ sprint.id }}">
+                <input type="hidden" name="status" value="Closed">
+                <button type="submit" class="btn btn-outline btn-sm" style="font-size: 0.72rem; padding: 3px 8px;">
+                  Close &check;
+                </button>
+              </form>
+            {% else %}
+              <span style="font-size: 0.72rem; color: #64748b;">Closed</span>
+            {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <p style="font-size: 0.82rem; color: #94a3b8; text-align: center; padding: 20px;">No completed issues yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block page_title %}Create New Issue{% endblock %}
+
+{% block content %}
+<div style="max-width: 860px; margin: 0 auto;">
+  <div style="margin-bottom: 20px;">
+    <a href="{{ url_for('issues.list_issues') }}" style="color: var(--primary); text-decoration: none; font-size: 0.9rem; font-weight: 500;">
+      <i class="fa-solid fa-arrow-left"></i> &nbsp;Back to Issues
+    </a>
+    <h1 style="font-size: 1.45rem; font-weight: 700; color: #0f172a; margin-top: 10px;">
+      <i class="fa-regular fa-square-plus" style="color: var(--primary);"></i> &nbsp;Create New Issue
+    </h1>
+    <p style="font-size: 0.9rem; color: #64748b; margin-top: 2px;">Report a defect, feature request, or technical debt item.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('issues.create_issue') }}" enctype="multipart/form-data">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+          <!-- Issue Title -->
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="form-label">Issue Title *</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. Login page crashes" required>
+          </div>
+
+          <!-- Issue Type -->
+          <div class="form-group">
+            <label class="form-label">Issue Type *</label>
+            <select name="issue_type" class="form-control" required>
+              <option value="Bug">Bug</option>
+              <option value="Feature Request">Feature Request</option>
+              <option value="Enhancement">Enhancement</option>
+              <option value="Technical Debt">Technical Debt</option>
+            </select>
+          </div>
+
+          <!-- Affected Module -->
+          <div class="form-group">
+            <label class="form-label">Affected Module *</label>
+            <select name="affected_module" class="form-control" required>
+              {% for m in modules %}
+                <option value="{{ m }}" {% if m == 'Login' %}selected{% endif %}>{{ m }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Severity -->
+          <div class="form-group">
+            <label class="form-label">Severity *</label>
+            <select name="severity" class="form-control" required>
+              <option value="Critical">Critical (App crash / major function unavailable)</option>
+              <option value="High" selected>High (Important feature broken)</option>
+              <option value="Medium">Medium (Feature impaired, workaround exists)</option>
+              <option value="Low">Low (Minor UI or cosmetic flaw)</option>
+            </select>
+          </div>
+
+          <!-- Priority (P1 - P4) -->
+          <div class="form-group">
+            <label class="form-label">Priority *</label>
+            <select name="priority" class="form-control" required>
+              <option value="P1">P1 - Fix immediately</option>
+              <option value="P2" selected>P2 - Fix soon</option>
+              <option value="P3">P3 - Fix when possible</option>
+              <option value="P4">P4 - Low-priority fix</option>
+            </select>
+          </div>
+
+          <!-- Project & Sprint -->
+          <div class="form-group">
+            <label class="form-label">Project *</label>
+            <select name="project_id" class="form-control" required>
+              {% for p in projects %}
+                <option value="{{ p.id }}">{{ p.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Development Sprint</label>
+            <select name="sprint_id" class="form-control">
+              <option value="">(Backlog - No Sprint)</option>
+              {% for s in sprints %}
+                <option value="{{ s.id }}" {% if s.status == 'Active' %}selected{% endif %}>{{ s.name }} ({{ s.status }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Environment -->
+          <div class="form-group">
+            <label class="form-label">Environment</label>
+            <select name="environment" class="form-control">
+              {% for env in environments %}
+                <option value="{{ env }}">{{ env }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Assignee -->
+          <div class="form-group">
+            <label class="form-label">Assign To</label>
+            <select name="assigned_to" class="form-control">
+              <option value="">Unassigned</option>
+              {% for u in users %}
+                <option value="{{ u.id }}">{{ u.name }} ({{ u.role }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="form-label">Description *</label>
+            <textarea name="description" class="form-control" rows="4" placeholder="The application crashes when the user tries to log in with valid credentials..." required></textarea>
+          </div>
+
+          <!-- Reproduction Steps -->
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="form-label">Reproduction Steps</label>
+            <textarea name="reproduction_steps" class="form-control" rows="4" placeholder="1. Go to login page&#10;2. Enter valid username and password&#10;3. Click on Login&#10;4. Observe error response"></textarea>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+          <button type="reset" class="btn btn-outline">Reset</button>
+          <button type="submit" class="btn btn-primary" style="padding: 10px 24px;">Create Issue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

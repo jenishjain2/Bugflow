@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block page_title %}Issue Management{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+  <div style="display: flex; align-items: center; gap: 12px;">
+    <div style="width: 40px; height: 40px; border-radius: 10px; background: #eff6ff; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+      <i class="fa-solid fa-bug"></i>
+    </div>
+    <div>
+      <h1 style="font-size: 1.45rem; font-weight: 700; color: #0f172a; margin: 0;">
+        Issues
+      </h1>
+      <p style="font-size: 0.88rem; color: #64748b; margin: 2px 0 0 0;">Manage and track all software issues</p>
+    </div>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    <button type="button" class="btn btn-primary" onclick="openModal('addIssueModal')" style="font-weight: 600;">
+      <i class="fa-solid fa-plus"></i> &nbsp;Add New Issue
+    </button>
+  </div>
+</div>
+
+<!-- 4 Summary KPI Cards matching Day 1 Page 6 Mockup -->
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 20px;">
+  <div class="stat-card" style="border-left: 4px solid #2563eb;">
+    <div class="stat-icon blue">
+      <i class="fa-solid fa-bug"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">Total Issues</span>
+      <span class="stat-value">{{ total_count }}</span>
+    </div>
+  </div>
+
+  <div class="stat-card" style="border-left: 4px solid #ef4444;">
+    <div class="stat-icon red">
+      <i class="fa-solid fa-circle-exclamation"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">Open Issues</span>
+      <span class="stat-value">{{ open_count }}</span>
+    </div>
+  </div>
+
+  <div class="stat-card" style="border-left: 4px solid #10b981;">
+    <div class="stat-icon green">
+      <i class="fa-regular fa-circle-check"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">Resolved Issues</span>
+      <span class="stat-value">{{ resolved_count }}</span>
+    </div>
+  </div>
+
+  <div class="stat-card" style="border-left: 4px solid #f59e0b;">
+    <div class="stat-icon amber">
+      <i class="fa-regular fa-clock"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-label">In Progress</span>
+      <span class="stat-value">{{ in_prog_count }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- Filter Toolbar matching Day 1 Screenshot -->
+<form method="GET" action="{{ url_for('issues.list_issues') }}" class="filter-bar">
+  <!-- Issue Type Filter -->
+  <select name="issue_type" class="filter-select">
+    <option value="">All Types</option>
+    {% for t in types %}
+      <option value="{{ t }}" {% if selected_type == t %}selected{% endif %}>{{ t }}</option>
+    {% endfor %}
+  </select>
+
+  <!-- Severity Filter -->
+  <select name="severity" class="filter-select">
+    <option value="">All Severities</option>
+    {% for sev in severities %}
+      <option value="{{ sev }}" {% if selected_severity == sev %}selected{% endif %}>{{ sev }}</option>
+    {% endfor %}
+  </select>
+
+  <!-- Priority Filter (P1, P2, P3, P4) -->
+  <select name="priority" class="filter-select">
+    <option value="">All Priorities</option>
+    {% for prio in priorities %}
+      <option value="{{ prio }}" {% if selected_priority == prio %}selected{% endif %}>{{ prio }}</option>
+    {% endfor %}
+  </select>
+
+  <!-- Status Filter -->
+  <select name="status" class="filter-select">
+    <option value="">All Statuses</option>
+    {% for st in statuses %}
+      <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+    {% endfor %}
+  </select>
+
+  <!-- Search Input -->
+  <div class="search-input-wrap">
+    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+    <input type="text" name="search" class="search-input" placeholder="Search issues..." value="{{ selected_search }}">
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-sm" style="padding: 8px 14px;">
+    Filter
+  </button>
+
+  <a href="{{ url_for('issues.list_issues') }}" class="btn btn-outline btn-sm" style="padding: 8px 12px;">
+    Clear
+  </a>
+</form>
+
+<!-- Issue List Table matching Day 1 Screenshot -->
+<div class="card">
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Type</th>
+          <th>Severity</th>
+          <th>Priority</th>
+          <th>Module</th>
+          <th>Status</th>
+          <th>Created At</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for issue in issues %}
+          <tr>
+            <td>
+              <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" style="font-weight: 700; color: #0f172a; text-decoration: none;">
+                {{ issue.issue_code }}
+              </a>
+            </td>
+            <td style="font-weight: 500; max-width: 260px;">
+              <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" style="color: inherit; text-decoration: none;">
+                {{ issue.title }}
+              </a>
+            </td>
+            <td>
+              <span class="badge badge-type-{{ issue.issue_type.lower().replace(' ', '-') }}">
+                {{ issue.issue_type }}
+              </span>
+            </td>
+            <td>
+              <span class="badge badge-{{ issue.severity.lower() }}">
+                {{ issue.severity }}
+              </span>
+            </td>
+            <td>
+              <span class="badge badge-{{ issue.p_code.lower() }}">
+                {{ issue.p_code }}
+              </span>
+            </td>
+            <td style="color: #64748b; font-weight: 500;">
+              {{ issue.affected_module or 'General' }}
+            </td>
+            <td>
+              <span class="badge badge-{{ issue.status.lower().replace(' ', '-') }}"
+                    style="cursor: pointer;"
+                    onclick="openStatusModal('{{ issue.id }}', '{{ issue.issue_code }}', '{{ issue.status }}')"
+                    title="Click to advance status">
+                {{ issue.status }} <i class="fa-solid fa-angle-down" style="font-size: 0.65rem; margin-left: 2px;"></i>
+              </span>
+            </td>
+            <td style="color: #64748b; font-size: 0.8rem; white-space: nowrap;">
+              {{ issue.created_date.strftime('%b %d, %Y') if issue.created_date else '' }}
+              <div style="font-size: 0.72rem; color: #94a3b8;">{{ issue.created_date.strftime('%I:%M %p') if issue.created_date else '' }}</div>
+            </td>
+            <td style="text-align: right; white-space: nowrap;">
+              <div style="display: inline-flex; gap: 4px;">
+                <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" class="action-btn" title="View details & collaboration">
+                  <i class="fa-regular fa-eye"></i>
+                </a>
+                <a href="{{ url_for('issues.edit_issue', issue_id=issue.id) }}" class="action-btn" title="Edit issue">
+                  <i class="fa-regular fa-pen-to-square"></i>
+                </a>
+                <button type="button" class="action-btn del" onclick="confirmDeleteIssue('{{ issue.id }}', '{{ issue.issue_code }}', '{{ issue.title | escape }}')" title="Delete issue">
+                  <i class="fa-regular fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="9" style="text-align: center; color: #94a3b8; padding: 40px;">
+              <i class="fa-solid fa-filter-circle-xmark" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>
+              No issues matched your filter criteria.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal: Add New Issue matching Day 1 Page 6 Mockup -->
+<div class="modal-overlay" id="addIssueModal">
+  <div class="modal-card" style="max-width: 580px;">
+    <div class="modal-header">
+      <h3 class="modal-title" style="display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-plus" style="color: var(--primary);"></i> Add New Issue
+      </h3>
+      <button class="action-btn" onclick="closeModal('addIssueModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('issues.create_issue') }}" enctype="multipart/form-data">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Title *</label>
+          <input type="text" name="title" class="form-control" placeholder="e.g. API response delay" required>
+        </div>
+
+        <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select name="issue_type" class="form-control">
+              {% for t in all_types %}
+                <option value="{{ t }}">{{ t }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Severity</label>
+            <select name="severity" class="form-control">
+              {% for sev in severities %}
+                <option value="{{ sev }}" {% if sev == 'High' %}selected{% endif %}>{{ sev }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <select name="priority" class="form-control">
+              <option value="P1" selected>P1 (Critical)</option>
+              <option value="P2">P2 (High)</option>
+              <option value="P3">P3 (Medium)</option>
+              <option value="P4">P4 (Low)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Module</label>
+            <select name="affected_module" class="form-control">
+              {% for m in modules %}
+                <option value="{{ m }}" {% if m == 'Backend' %}selected{% endif %}>{{ m }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea name="description" class="form-control" rows="3" placeholder="e.g. API takes more than 2 seconds to respond." required></textarea>
+        </div>
+
+        <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-group">
+            <label class="form-label">Assign To</label>
+            <select name="assigned_to" class="form-control">
+              <option value="">Unassigned</option>
+              {% for u in users %}
+                <option value="{{ u.id }}">{{ u.name }} ({{ u.role }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Project *</label>
+            <select name="project_id" class="form-control" required>
+              {% for p in projects %}
+                <option value="{{ p.id }}">{{ p.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('addIssueModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Issue</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block page_title %}Edit Issue - {{ issue.issue_code }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+  <div style="margin-bottom: 20px;">
+    <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" style="color: var(--primary); text-decoration: none; font-size: 0.9rem; font-weight: 500;">
+      <i class="fa-solid fa-arrow-left"></i> &nbsp;Back to Issue Details
+    </a>
+    <h1 style="font-size: 1.45rem; font-weight: 700; color: #0f172a; margin-top: 10px;">
+      Edit Issue: {{ issue.issue_code }}
+    </h1>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('issues.edit_issue', issue_id=issue.id) }}">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="form-label">Project *</label>
+            <select name="project_id" class="form-control" required>
+              {% for p in projects %}
+                <option value="{{ p.id }}" {% if issue.project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="form-label">Title *</label>
+            <input type="text" name="title" class="form-control" value="{{ issue.title }}" required>
+          </div>
+
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="form-label">Description *</label>
+            <textarea name="description" class="form-control" rows="5" required>{{ issue.description }}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Issue Type *</label>
+            <select name="issue_type" class="form-control" required>
+              {% for t in types %}
+                <option value="{{ t }}" {% if issue.issue_type == t %}selected{% endif %}>{{ t }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Severity *</label>
+            <select name="severity" class="form-control" required>
+              {% for s in severities %}
+                <option value="{{ s }}" {% if issue.severity == s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Priority *</label>
+            <select name="priority" class="form-control" required>
+              {% for p in priorities %}
+                <option value="{{ p }}" {% if issue.priority == p %}selected{% endif %}>{{ p }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Status *</label>
+            <select name="status" class="form-control" required>
+              {% for st in statuses %}
+                <option value="{{ st }}" {% if issue.status == st %}selected{% endif %}>{{ st }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="form-label">Assign To</label>
+            <select name="assigned_to" class="form-control">
+              <option value="">Unassigned</option>
+              {% for u in users %}
+                <option value="{{ u.id }}" {% if issue.assigned_to == u.id %}selected{% endif %}>{{ u.name }} ({{ u.role }})</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+          <a href="{{ url_for('issues.view_issue', issue_id=issue.id) }}" class="btn btn-outline">Cancel</a>
+          <button type="submit" class="btn btn-primary" style="padding: 10px 24px;">Update Issue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

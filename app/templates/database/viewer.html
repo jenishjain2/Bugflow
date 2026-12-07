@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block page_title %}Database Tables & Schema{% endblock %}
+
+{% block content %}
+<!-- Connection Confirmation Box matching Day 1 Screenshot #4 -->
+<div class="success-box">
+  <div class="success-icon-circle">
+    <i class="fa-solid fa-check"></i>
+  </div>
+  <div style="flex: 1;">
+    <h3 style="font-size: 1.15rem; font-weight: 700; color: #166534; margin-bottom: 4px;">
+      Database Connected Successfully!
+    </h3>
+    <p style="font-size: 0.92rem; color: #15803d;">
+      Database <strong>'{{ db_name }}'</strong> is connected, healthy, and schema migrations are synchronized.
+    </p>
+  </div>
+</div>
+
+<!-- Database Configuration Summary Card -->
+<div class="card" style="margin-bottom: 24px;">
+  <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <div>
+      <h3 class="card-title" style="margin: 0; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-server" style="color: var(--primary);"></i> Database Configuration
+      </h3>
+      <p style="font-size: 0.8rem; color: #64748b; margin: 4px 0 0 0;">Runtime database connection parameters and environment status</p>
+    </div>
+    <span class="badge" style="background: #dcfce7; color: #15803d; font-weight: 600; padding: 6px 12px; font-size: 0.82rem;">
+      <i class="fa-solid fa-signal"></i> Active Connection
+    </span>
+  </div>
+  <div class="card-body">
+    <div class="db-config-grid">
+      <!-- 1. Database Engine -->
+      <div class="db-config-card">
+        <span class="card-metric-label">
+          <i class="fa-solid fa-database" style="color: var(--primary);"></i>
+          Database Engine
+        </span>
+        <div class="card-metric-value">{{ db_type }}</div>
+        <span class="card-metric-sub">Dialect: SQLite / SQLAlchemy ORM</span>
+      </div>
+
+      <!-- 2. Database Name -->
+      <div class="db-config-card">
+        <span class="card-metric-label">
+          <i class="fa-solid fa-file-shield" style="color: #0284c7;"></i>
+          Database Name
+        </span>
+        <div class="card-metric-value" style="color: var(--primary); font-family: monospace;">{{ db_name }}</div>
+        {% if db_path %}
+          <span class="card-metric-sub" title="{{ db_path }}" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 100%;">
+            Path: {{ db_path }}
+          </span>
+        {% else %}
+          <span class="card-metric-sub">Primary Data Store</span>
+        {% endif %}
+      </div>
+
+      <!-- 3. Host & Port -->
+      <div class="db-config-card">
+        <span class="card-metric-label">
+          <i class="fa-solid fa-network-wired" style="color: #8b5cf6;"></i>
+          Host & Port
+        </span>
+        <div class="card-metric-value">{{ db_host }}:{{ db_port }}</div>
+        <span class="card-metric-sub">Protocol: Local Embedded File</span>
+      </div>
+
+      <!-- 4. Application Status -->
+      <div class="db-config-card">
+        <span class="card-metric-label">
+          <i class="fa-solid fa-circle-check" style="color: #10b981;"></i>
+          Application Status
+        </span>
+        <div class="card-metric-value" style="color: #16a34a; display: flex; align-items: center; gap: 6px;">
+          <span class="status-pulse-dot" style="background: #10b981;"></span>
+          Running on port {{ app_port }}
+        </div>
+        <span class="card-metric-sub">Web Server: Flask WSGI Ready</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Database Tables UI View matching Day 1 Screenshot #3 -->
+<div class="card tabs-container">
+  <div class="card-header" style="padding-bottom: 0; border-bottom: none;">
+    <div class="tabs-header" style="margin-bottom: 0;">
+      <button class="tab-btn active" data-tab="tab-users">Users ({{ users | length }})</button>
+      <button class="tab-btn" data-tab="tab-projects">Projects ({{ projects | length }})</button>
+      <button class="tab-btn" data-tab="tab-issues">Issues ({{ issues | length }})</button>
+      <button class="tab-btn" data-tab="tab-states">Workflow States ({{ workflow_states | length }})</button>
+    </div>
+  </div>
+
+  <div class="card-body" style="padding-top: 10px;">
+    <!-- USERS TAB -->
+    <div class="tab-pane active" id="tab-users">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <h4 style="font-size: 0.95rem; color: #0f172a; margin: 0;">Table: <code>users</code></h4>
+          <input type="text" class="form-control table-live-filter" placeholder="Filter users..." style="padding: 4px 10px; font-size: 0.8rem; border-radius: 6px; height: 30px; width: 180px;" data-target="#usersDbTable">
+        </div>
+        <a href="{{ url_for('users.list_users') }}" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-plus"></i> Add User
+        </a>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table" id="usersDbTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Created Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td>{{ u.id }}</td>
+                <td style="font-weight: 600;">{{ u.name }}</td>
+                <td>{{ u.email }}</td>
+                <td><span class="badge" style="background: #e0e7ff; color: #4338ca;">{{ u.role }}</span></td>
+                <td>{{ u.created_date.strftime('%b %d, %Y') if u.created_date else '' }}</td>
+                <td>
+                  <a href="{{ url_for('users.list_users') }}" class="btn btn-outline btn-sm">View / Edit</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PROJECTS TAB -->
+    <div class="tab-pane" id="tab-projects">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <h4 style="font-size: 0.95rem; color: #0f172a; margin: 0;">Table: <code>projects</code></h4>
+          <input type="text" class="form-control table-live-filter" placeholder="Filter projects..." style="padding: 4px 10px; font-size: 0.8rem; border-radius: 6px; height: 30px; width: 180px;" data-target="#projectsDbTable">
+        </div>
+        <a href="{{ url_for('projects.list_projects') }}" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-plus"></i> Add Project
+        </a>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table" id="projectsDbTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Created Date</th>
+              <th>Total Issues</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in projects %}
+              <tr>
+                <td>{{ p.id }}</td>
+                <td style="font-weight: 600;">{{ p.name }}</td>
+                <td style="color: #64748b;">{{ p.description }}</td>
+                <td>{{ p.created_date.strftime('%b %d, %Y') if p.created_date else '' }}</td>
+                <td><strong>{{ p.issues.count() }}</strong></td>
+                <td>
+                  <a href="{{ url_for('issues.list_issues', project_id=p.id) }}" class="btn btn-outline btn-sm">Explore</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ISSUES TAB -->
+    <div class="tab-pane" id="tab-issues">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <h4 style="font-size: 0.95rem; color: #0f172a; margin: 0;">Table: <code>issues</code></h4>
+          <input type="text" class="form-control table-live-filter" placeholder="Filter issues..." style="padding: 4px 10px; font-size: 0.8rem; border-radius: 6px; height: 30px; width: 180px;" data-target="#issuesDbTable">
+        </div>
+        <a href="{{ url_for('issues.create_issue') }}" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-plus"></i> Add Issue
+        </a>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table" id="issuesDbTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Assigned To</th>
+              <th>Created Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for issue in issues %}
+              <tr>
+                <td><strong style="color: var(--primary);">{{ issue.issue_code }}</strong></td>
+                <td style="font-weight: 500;">{{ issue.title }}</td>
+                <td><span class="badge badge-type-{{ issue.issue_type | lower }}">{{ issue.issue_type }}</span></td>
+                <td><span class="badge badge-{{ issue.status.lower().replace(' ', '-') }}">{{ issue.status }}</span></td>
+                <td><span class="badge badge-{{ issue.priority | lower }}">{{ issue.priority }}</span></td>
+                <td>{{ issue.assignee.name if issue.assignee else 'Unassigned' }}</td>
+                <td>{{ issue.created_date.strftime('%b %d, %Y') if issue.created_date else '' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- WORKFLOW STATES TAB -->
+    <div class="tab-pane" id="tab-states">
+      <div style="margin-bottom: 16px;">
+        <h4 style="font-size: 0.95rem; color: #0f172a;">Table: <code>workflow_states</code></h4>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table" style="max-width: 500px;">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>State Name</th>
+              <th>Workflow Stage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in workflow_states %}
+              <tr>
+                <td>{{ s.id }}</td>
+                <td style="font-weight: 600;">{{ s.state_name }}</td>
+                <td>
+                  <span class="badge badge-{{ s.state_name.lower().replace(' ', '-') }}">
+                    Stage {{ loop.index }}: {{ s.state_name }}
+                  </span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

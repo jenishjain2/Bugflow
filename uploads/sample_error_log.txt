@@ -1,0 +1,2 @@
+[2025-04-26 10:15:22 ERROR] AuthModule: Invalid token signature for user admin@bugflow.com
+[2025-04-26 10:15:23 WARN] Session timeout triggered prematurely.

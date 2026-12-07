@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="refresh" content="0; url={{ next_url or url_for('dashboard.index') }}">
+  <title>Redirecting to Dashboard - BugFlow</title>
+</head>
+<body style="font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #f8fafc;">
+  <p style="color: #64748b;">Loading your workspace... <a href="{{ next_url or url_for('dashboard.index') }}">Click here if not redirected</a>.</p>
+  <script>
+    window.location.href = "{{ next_url or url_for('dashboard.index') }}";
+  </script>
+</body>
+</html>

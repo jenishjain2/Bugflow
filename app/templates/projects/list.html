@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block page_title %}Projects{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
+  <div>
+    <h1 style="font-size: 1.45rem; font-weight: 700; color: #0f172a;">Projects</h1>
+    <p style="font-size: 0.9rem; color: #64748b; margin-top: 2px;">Software repositories and systems being tracked in BugFlow.</p>
+  </div>
+  {% if is_admin or is_pm %}
+    <button class="btn btn-primary" onclick="openModal('createProjectModal')">
+      <i class="fa-solid fa-plus"></i> &nbsp;Add Project
+    </button>
+  {% endif %}
+</div>
+
+<!-- Project Cards / Table -->
+<div class="card">
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Project Name</th>
+          <th>Description</th>
+          <th>Total Issues</th>
+          <th>Created Date</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in projects %}
+          <tr>
+            <td>{{ p.id }}</td>
+            <td style="font-weight: 600; color: #0f172a;">
+              <i class="fa-regular fa-folder" style="color: var(--primary); margin-right: 8px;"></i>
+              {{ p.name }}
+            </td>
+            <td style="color: #64748b; max-width: 300px;">{{ p.description }}</td>
+            <td><strong style="color: var(--primary);">{{ p.issues.count() }} issues</strong></td>
+            <td>{{ p.created_date.strftime('%b %d, %Y') if p.created_date else '' }}</td>
+            <td style="text-align: right;">
+              <a href="{{ url_for('issues.list_issues', project_id=p.id) }}" class="btn btn-outline btn-sm">
+                View Issues &rarr;
+              </a>
+              {% if is_admin %}
+                <form method="POST" action="{{ url_for('projects.delete_project', project_id=p.id) }}" style="display: inline;" onsubmit="return confirm('Delete this project? All associated issues will be deleted.');">
+                  <button type="submit" class="action-btn del" title="Delete Project"><i class="fa-regular fa-trash-can"></i></button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Create Project Modal -->
+<div class="modal-overlay" id="createProjectModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Create New Project</h3>
+      <button class="action-btn" onclick="closeModal('createProjectModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('projects.create_project') }}">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Project Name *</label>
+          <input type="text" name="name" class="form-control" placeholder="e.g. Supply Chain Portal" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="3" placeholder="Overview of the system, tech stack, and module scopes..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('createProjectModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Project</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
